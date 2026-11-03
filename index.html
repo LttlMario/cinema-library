@@ -1096,9 +1096,9 @@
           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
           Redă
         </button>
-        <button class="btn modal-download-btn" id="modal-download-btn" type="button" title="Vezi opțiunile oficiale pentru descărcare și vizionare offline">
+        <button class="btn modal-download-btn" id="modal-download-btn" type="button" title="Deschide filmul sau episodul în playerul VIPStream, unde poți folosi opțiunile disponibile">
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-          Descarcă / Offline
+          Descarcă
         </button>
         <button class="btn modal-next-episode-btn" id="modal-next-episode-btn" type="button" hidden>▶ Următorul episod</button>
         <button class="btn modal-local-watch-btn" id="modal-local-watch-btn" type="button" title="Folosește playerul Cinema Library">Playerul nostru</button>
@@ -2580,16 +2580,18 @@ $('modal-next-episode-btn')?.addEventListener('click', () => {
 
 $('modal-download-btn')?.addEventListener('click', () => {
   if (!currentModalItem) return;
-  const type = mediaOf(currentModalItem) === 'movie' ? 'movie' : 'tv';
-  const title = currentModalItem.title || currentModalItem.name || 'titlul selectat';
-  const watchUrl = new URL(`https://www.themoviedb.org/${type}/${encodeURIComponent(currentModalItem.id)}/watch`);
-  watchUrl.searchParams.set('locale', 'RO');
-  // Cinema Library receives TMDB catalogue metadata and third-party embed URLs,
-  // not a direct video file. Send users to the official availability page where
-  // licensed services can be checked for offline-download support.
-  toast('Se deschid opțiunile oficiale pentru vizionare offline.');
-  const opened = window.open(watchUrl.href, '_blank', 'noopener,noreferrer');
-  if (!opened) window.location.href = watchUrl.href;
+  const season = parseInt($('season-select')?.value || 1);
+  const episode = parseInt($('episode-select')?.value || 1);
+  // Open the same VIPStream embed already used by the app, for the exact
+  // movie or selected episode. The external player owns its download controls;
+  // this page cannot trigger cross-origin controls or extract its media stream.
+  const vipStreamUrl = selectedProviderUrl(currentModalItem, season, episode, 7);
+  if (!vipStreamUrl) {
+    toast('Playerul VIPStream nu este disponibil pentru acest titlu.');
+    return;
+  }
+  closeModal(true);
+  openRiomaOverlay(vipStreamUrl);
 });
 
 $('modal-watch-btn').addEventListener('click', () => {
