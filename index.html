@@ -741,8 +741,6 @@
     .official-link { grid-column: 1 / -1; justify-self: start; font-size: 0.78rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
     .official-link:hover { color: var(--text); }
     .modal-watch-btn { flex:1 1 180px; width:auto; padding: 0.95rem; font-size: 1.02rem; }
-    .modal-download-btn { flex:1 1 180px; width:auto; padding:0.95rem; font-size:1rem; border:1px solid rgba(74,209,126,.45); background:rgba(74,209,126,.10); color:var(--text); }
-    .modal-download-btn:hover { background:rgba(74,209,126,.18); }
     .modal-next-episode-btn { flex:1 1 180px; width:auto; padding: 0.95rem; font-size: 1.02rem; }
     .modal-local-watch-btn { padding: 0.95rem 1rem; white-space: nowrap; }
     .modal-server-btn { padding: 0.95rem 1rem; white-space: nowrap; }
@@ -1095,10 +1093,6 @@
         <button class="btn btn-primary modal-watch-btn" id="modal-watch-btn">
           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
           Redă
-        </button>
-        <button class="btn modal-download-btn" id="modal-download-btn" type="button" title="Deschide filmul sau episodul în playerul VIPStream, unde poți folosi opțiunile disponibile">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-          Descarcă
         </button>
         <button class="btn modal-next-episode-btn" id="modal-next-episode-btn" type="button" hidden>▶ Următorul episod</button>
         <button class="btn modal-local-watch-btn" id="modal-local-watch-btn" type="button" title="Folosește playerul Cinema Library">Playerul nostru</button>
@@ -2578,21 +2572,6 @@ $('modal-next-episode-btn')?.addEventListener('click', () => {
   $('modal-watch-btn')?.click();
 });
 
-$('modal-download-btn')?.addEventListener('click', () => {
-  if (!currentModalItem) return;
-  const season = parseInt($('season-select')?.value || 1);
-  const episode = parseInt($('episode-select')?.value || 1);
-  // Open the same VIPStream embed already used by the app, for the exact
-  // movie or selected episode. The external player owns its download controls;
-  // this page cannot trigger cross-origin controls or extract its media stream.
-  const vipStreamUrl = selectedProviderUrl(currentModalItem, season, episode, 7);
-  if (!vipStreamUrl) {
-    toast('Playerul VIPStream nu este disponibil pentru acest titlu.');
-    return;
-  }
-  closeModal(true);
-  openRiomaOverlay(vipStreamUrl);
-});
 
 $('modal-watch-btn').addEventListener('click', () => {
   if (!currentModalItem) return;
