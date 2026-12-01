@@ -1090,13 +1090,11 @@ function showOwnControls() {
   $('player-back-action')?.classList.remove('tv-hidden');
   $('player-fullscreen')?.classList.remove('tv-hidden');
   wrap?.classList.remove('controls-idle');
+  // Keep Rioma controls available while the video is inside a
+  // cross-origin iframe. Pointer movement inside that iframe does not
+  // bubble to the parent document, so an idle timer can hide controls
+  // without any reliable way for the user to reveal them again.
   clearTimeout(window.__cinemaOwnControlsTimer);
-  window.__cinemaOwnControlsTimer = setTimeout(() => {
-    if (!ownPaused && !document.documentElement.classList.contains('keynav')) {
-      controls?.classList.add('controls-idle');
-      $('player-fullscreen')?.classList.add('tv-hidden');
-    }
-  }, 2000);
 }
 function hidePlayerError() {
   const panel = $('player-error');
@@ -2141,12 +2139,9 @@ function setupPlayerFullscreenAutoHide() {
   const wrap = $('player-wrap');
   const button = $('player-fullscreen');
   if (!wrap || !button) return;
-  let timer = 0;
   const show = () => {
     wrap.classList.remove('controls-idle');
     showOwnControls();
-    clearTimeout(timer);
-    timer = window.setTimeout(() => { if (!ownPaused) wrap.classList.add('controls-idle'); }, 2600);
   };
   // Keep the controls visible while the normal D-pad selection is active.
   window.__cinemaShowPlayerControls = show;
