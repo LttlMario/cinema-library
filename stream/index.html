@@ -218,7 +218,6 @@
        Keep the iframe clickable so Skip Intro and its native controls work. */
     #player { pointer-events:auto; }
     .player-wrap.external-provider #player:focus-visible { outline:4px solid var(--accent-h); outline-offset:-4px; }
-    .player-wrap.external-provider .custom-controls,
     .player-wrap.external-provider .player-hit-area { display:none !important; }
     .player-source-controls { position:absolute; top:.85rem; right:.85rem; z-index:14; display:flex; align-items:center; gap:.45rem; padding:.35rem; border:1px solid rgba(255,255,255,.2); border-radius:9px; background:rgba(10,10,14,.9); box-shadow:0 4px 16px rgba(0,0,0,.4); }
     .player-wrap.controls-idle .player-source-controls { opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-4px); }
@@ -243,7 +242,10 @@
     #own-time { color:#eee; font-size:10px; white-space:nowrap; }
     #own-volume { position:absolute; right:74px; bottom:calc(100% + 8px); width:4px; height:84px; display:none; writing-mode:vertical-lr; direction:rtl; accent-color:var(--accent); }
     .custom-controls.volume-open #own-volume { display:block; }
-    #own-next { min-width:32px; padding-inline:5px; }
+    #own-next,#own-skip-intro { min-width:32px; padding-inline:7px; }
+    #own-skip-intro { border-color:var(--accent-h); background:var(--accent); color:#fff; font-weight:800; }
+    #own-skip-intro:hover { filter:brightness(1.12); }
+    #own-skip-intro[hidden] { display:none !important; }
     #own-timeline::-webkit-slider-runnable-track,#own-volume::-webkit-slider-runnable-track { height:4px; border-radius:999px; background:#555861; }
     #own-timeline::-webkit-slider-thumb,#own-volume::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:12px; height:12px; margin-top:-4px; border:2px solid #fff; border-radius:50%; background:var(--accent); box-shadow:0 1px 4px #0008; }
     #own-timeline::-moz-range-track,#own-volume::-moz-range-track { height:4px; border-radius:999px; background:#555861; }
@@ -582,6 +584,7 @@
           <button id="own-restart" type="button" aria-label="Pornește de la început">↺</button>
           <button id="own-back10" type="button" aria-label="Înapoi 10 secunde">↶10</button>
           <button id="own-forward10" type="button" aria-label="Înainte 10 secunde">10↷</button>
+          <button id="own-skip-intro" type="button" aria-label="Sari peste intro" title="Sari peste intro" hidden>⏭ Intro</button>
           <input id="own-timeline" type="range" min="0" max="100" value="0" step="0.1" aria-label="Poziție redare">
           <span id="own-time">0:00 / 0:00</span>
           <select id="own-quality" aria-label="Claritate video"><option value="auto">Auto</option><option value="1080p">1080p</option><option value="720p">720p</option><option value="480p">480p</option></select>
@@ -782,13 +785,13 @@ const serverUrlResolvers = {
 };
 function cinesrcEmbedUrl(raw) {
   const url = new URL(raw);
-  // Keep CineSrc's own controls interactive and enable its documented
-  // automatic intro skipping. Muted startup is required by browsers that
-  // block unmuted autoplay in cross-origin/nested iframes.
-  url.searchParams.set('controls', 'true');
+  // Rioma owns playback controls. Disable CineSRC's in-frame controls and
+  // automatic intro skipping so only the Rioma control bar is presented.
+  // Muted startup is required by browsers that block unmuted iframe autoplay.
+  url.searchParams.set('controls', 'false');
   url.searchParams.set('autoplay', 'true');
   url.searchParams.set('muted', 'true');
-  url.searchParams.set('autoskip', 'true');
+  url.searchParams.set('autoskip', 'false');
   const lastServer = localStorage.getItem('cinemalibrary_cinesrc_lastserver_v1');
   if (lastServer) url.searchParams.set('lastserver', lastServer);
   return url.toString();
@@ -968,6 +971,37 @@ let endRecommendationsShownForToken = 0;
 let recommendationAbortController = null;
 const OWN_QUALITY_KEY = 'cinemalibrary_player_quality_v1';
 const OWN_PICTURE_KEY = 'cinemalibrary_player_picture_v1';
+// Intro ranges are keyed by TMDB ID, season and episode. Add entries only
+// when the exact intro interval has been verified for that episode.
+const RIOMA_INTRO_MARKERS = Object.freeze({
+  // "tv-1396-s1-e1": { start: 72, end: 96 }
+});
+let riomaIntroSkippedForLoad = false;
+function riomaIntroMarkerKey() {
+  if (!state || state.type !== 'tv') return '';
+  return `tv-${state.id}-s${state.season}-e${state.episode}`;
+}
+function updateRiomaSkipIntro() {
+  const button = $('own-skip-intro');
+  if (!button) return;
+  const marker = RIOMA_INTRO_MARKERS[riomaIntroMarkerKey()];
+  const inIntro = Boolean(
+    state?.server === 3 && marker &&
+    Number.isFinite(marker.start) && Number.isFinite(marker.end) &&
+    marker.end > marker.start &&
+    ownCurrentTime >= marker.start && ownCurrentTime < marker.end &&
+    !riomaIntroSkippedForLoad && !ownPaused
+  );
+  button.hidden = !inIntro;
+}
+function skipRiomaIntro() {
+  const marker = RIOMA_INTRO_MARKERS[riomaIntroMarkerKey()];
+  if (!marker || riomaIntroSkippedForLoad || state?.server !== 3) return;
+  riomaIntroSkippedForLoad = true;
+  ownCommand('seek', [marker.end]);
+  $('own-skip-intro').hidden = true;
+  showOwnControls();
+}
 
 function ownCommand(command, args = []) {
   if (isExternalProvider()) return false;
@@ -1049,6 +1083,7 @@ function updateOwnControls(force = false) {
   play.setAttribute('aria-label', ownPaused ? 'Redare' : 'Pauză');
   play.disabled = !providerReady;
   mute.textContent = ownMuted ? '🔇' : '🔊';
+  updateRiomaSkipIntro();
   timeline.value = ownDuration ? Math.min(100, (ownCurrentTime / ownDuration) * 100) : 0;
   time.textContent = `${ownFormatTime(ownCurrentTime)} / ${ownFormatTime(ownDuration)}`;
 }
@@ -1398,6 +1433,7 @@ function setupOwnControls() {
   $('own-restart').addEventListener('click', () => ownCommand('seek', [0]));
   $('own-back10').addEventListener('click', () => seekOwn(-10));
   $('own-forward10').addEventListener('click', () => seekOwn(10));
+  $('own-skip-intro').addEventListener('click', skipRiomaIntro);
   $('own-mute').addEventListener('click', toggleVolumeControl);
   $('own-volume').addEventListener('input', event => ownCommand('setVolume', [Number(event.target.value)]));
   $('own-timeline').addEventListener('input', event => {
@@ -1529,6 +1565,9 @@ function loadPlayer() {
   // Bind automatic episode advancement to this exact player load. A stale
   // completion event from the previous iframe must never advance the new one.
   autoNextEpisodeToken = loadToken;
+  riomaIntroSkippedForLoad = false;
+  const skipIntroButton = $('own-skip-intro');
+  if (skipIntroButton) skipIntroButton.hidden = true;
   playerLoadStartedAt = performance.now();
   playerControlMetricRecorded = false;
   playerFrameMetricRecorded = false;
@@ -1989,6 +2028,7 @@ window.addEventListener('message', event => {
       prepareResumeChoice();
     }
     updateOwnControls();
+    updateRiomaSkipIntro();
     updateSubtitleDisplay(ownCurrentTime);
     applyResumeDecision();
   } else if (eventType === 'cinesrc:loadedmetadata' || eventType === 'loadedmetadata') {
@@ -1999,6 +2039,7 @@ window.addEventListener('message', event => {
       prepareResumeChoice();
     }
     updateOwnControls();
+    updateRiomaSkipIntro();
     updateSubtitleDisplay(ownCurrentTime);
     applyResumeDecision();
   } else if (eventType === 'cinesrc:volumechange' || eventType === 'volumechange') {
