@@ -757,8 +757,8 @@ let cinesrcServerPickerOpen = new URLSearchParams(location.search).get('server-p
 /* Single source used by Rioma. */
 const serverUrlResolvers = {
   3: (p) => p.type === 'movie'
-    ? cinesrcEmbedUrl(`https://cinesrc.st/embed/movie/${p.id}?autoplay=false&color=%23e50914${subtitleParam(p, 'sub')}`)
-    : cinesrcEmbedUrl(`https://cinesrc.st/embed/tv/${p.id}?season=${p.season}&episode=${p.episode}&autonext=false&autoplay=false&color=%23e50914${subtitleParam(p, 'sub')}`)
+    ? cinesrcEmbedUrl(`https://cinesrc.st/embed/movie/${p.id}?autoplay=true&color=%23e50914${subtitleParam(p, 'sub')}`)
+    : cinesrcEmbedUrl(`https://cinesrc.st/embed/tv/${p.id}?season=${p.season}&episode=${p.episode}&autonext=false&autoplay=true&color=%23e50914${subtitleParam(p, 'sub')}`)
   ,
   4: (p) => p.type === 'movie'
     ? `https://vidsrc.cc/v2/embed/movie/${p.id}?poster=true&autoPlay=false`
@@ -1868,19 +1868,22 @@ window.addEventListener('message', event => {
     const readyLoader = $('player-loading');
     readyLoader?.classList.add('hide');
     readyLoader?.setAttribute('aria-hidden', 'true');
-    ownPaused = true;
-  playbackIntent = false;
     resumePlayerReady = true;
     const waitingForResumeChoice = hasResumeAvailable() && !resumeDecision;
-    if (waitingForResumeChoice) ownCommand('pause');
+    ownPaused = waitingForResumeChoice;
+    playbackIntent = false;
+    if (waitingForResumeChoice) {
+      ownCommand('pause');
+      prepareResumeChoice();
+    } else {
+      // The viewer already chose this title by pressing Redă in the catalog.
+      // Start the selected movie/episode as soon as Cinesrc reports ready.
+      requestProviderPlay(playerLoadToken);
+    }
     updateOwnControls();
     showOwnControls();
-    if (waitingForResumeChoice) prepareResumeChoice();
     applyResumeDecision();
     scheduleAutomaticSubtitleLoad(playerLoadToken);
-    // Do not start playback automatically. The provider is ready, but the
-    // viewer must explicitly press Play/OK before the first play command is
-    // sent. This also prevents a TV WebView from starting during fetching.
   } else if (eventType === 'cinesrc:play' || eventType === 'play') {
     if (!providerReady) return;
     if (!playbackIntent) {
