@@ -23,6 +23,11 @@ const SITE_ORIGIN = new URL(SITE_URL).origin;   // https://lttlmario.github.io/c
    handed to the system browser instead of opening an app window. */
 const SUPPORT_URL = 'https://github.com/LttlMario/cinema-library';
 
+// The catalog's Redă click starts an iframe navigation asynchronously.
+// Chromium otherwise may discard the original gesture before Cinesrc starts,
+// leaving the desktop app on its provider-side Play screen.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 let mainWindow = null;
 
 /* ─── Window icon (only exists in dev / when generated) ─── */
