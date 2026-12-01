@@ -214,8 +214,9 @@
     .custom-controls { position:absolute; left:0; right:0; bottom:0; z-index:8; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:12px 10px 10px; background:linear-gradient(transparent,rgba(0,0,0,.94) 46%); transition:opacity .2s,transform .2s; }
     /* Rioma owns the visible control layer. The source iframe stays passive so
        its native controller cannot appear as a second controller. */
-    #player { pointer-events:none; }
-    .player-wrap.external-provider #player { pointer-events:auto; }
+    /* Cinesrc hosts interactive controls inside its cross-origin iframe.
+       Keep the iframe clickable so Skip Intro and its native controls work. */
+    #player { pointer-events:auto; }
     .player-wrap.external-provider #player:focus-visible { outline:4px solid var(--accent-h); outline-offset:-4px; }
     .player-wrap.external-provider .custom-controls,
     .player-wrap.external-provider .player-hit-area { display:none !important; }
