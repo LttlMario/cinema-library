@@ -759,7 +759,7 @@ let cinesrcServerPickerOpen = new URLSearchParams(location.search).get('server-p
 const serverUrlResolvers = {
   3: (p) => p.type === 'movie'
     ? cinesrcEmbedUrl(`https://cinesrc.st/embed/movie/${p.id}?autoplay=true&color=%23e50914${subtitleParam(p, 'sub')}`)
-    : cinesrcEmbedUrl(`https://cinesrc.st/embed/tv/${p.id}?season=${p.season}&episode=${p.episode}&autonext=false&autoplay=true&color=%23e50914${subtitleParam(p, 'sub')}`)
+    : cinesrcEmbedUrl(`https://cinesrc.st/embed/tv/${p.id}?season=${p.season}&episode=${p.episode}&autonext=true&autoplay=true&color=%23e50914${subtitleParam(p, 'sub')}`)
   ,
   4: (p) => p.type === 'movie'
     ? `https://vidsrc.cc/v2/embed/movie/${p.id}?poster=true&autoPlay=false`
@@ -1872,6 +1872,36 @@ window.addEventListener('message', event => {
       try { localStorage.setItem('cinemalibrary_cinesrc_lastserver_v1', String(sourceId)); } catch {}
       $('own-server')?.setAttribute('title', `Server Cinesrc: ${sourceId}`);
     }
+  } else if (eventType === 'cinesrc:nextepisode') {
+    // CineSrc can advance internally when the outro is detected. Keep Rioma's
+    // episode selectors and watch progress in sync without reloading its iframe.
+    if (state?.type !== 'tv') return;
+    const nextSeason = Number(payload.season);
+    const nextEpisode = Number(payload.episode);
+    if (!Number.isInteger(nextSeason) || !Number.isInteger(nextEpisode) || nextSeason < 1 || nextEpisode < 1) return;
+    persistCurrentPlayback();
+    state.season = nextSeason;
+    state.episode = nextEpisode;
+    state.resumeAt = 0;
+    autoNextEpisodeToken = 0;
+    const seasonSelect = $('season-select');
+    const episodeSelect = $('episode-select');
+    if (seasonSelect) seasonSelect.value = String(nextSeason);
+    if (episodeSelect) {
+      if (![...episodeSelect.options].some(option => Number(option.value) === nextEpisode)) {
+        populateEpisodes(true).then(() => {
+          if (episodeSelect) episodeSelect.value = String(nextEpisode);
+          updateNextBtn();
+          savePlaybackProgress();
+        });
+      } else {
+        episodeSelect.value = String(nextEpisode);
+        updateNextBtn();
+        savePlaybackProgress();
+      }
+    }
+    $('next-episode-action').hidden = true;
+    toast(`Se redă S${nextSeason} E${nextEpisode}…`);
   } else if (eventType === 'cinesrc:ready' || eventType === 'ready') {
     providerReady = true;
     clearTimeout(providerReadyFallbackTimer);
