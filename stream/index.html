@@ -2059,11 +2059,27 @@ function togglePlayerFullscreen() {
   if (!wrap) return;
   const active = document.fullscreenElement === wrap || document.webkitFullscreenElement === wrap;
   if (active) {
-    (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!exit) return;
+    try {
+      const result = exit.call(document);
+      if (result && typeof result.catch === 'function') result.catch(() => toast('Nu am putut închide modul full screen.'));
+    } catch {
+      toast('Nu am putut închide modul full screen.');
+    }
     return;
   }
   const request = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
-  if (request) request.call(wrap).catch(() => toast('Full screen nu este disponibil în acest browser.'));
+  if (!request) {
+    toast('Full screen nu este disponibil în acest browser.');
+    return;
+  }
+  try {
+    const result = request.call(wrap);
+    if (result && typeof result.catch === 'function') result.catch(() => toast('Full screen nu este disponibil în acest browser.'));
+  } catch {
+    toast('Full screen nu este disponibil în acest browser.');
+  }
 }
 
 function setupPlayerFullscreenAutoHide() {
@@ -2582,6 +2598,17 @@ window.addEventListener('beforeunload', () => {
   });
   buildServers();
 
+  // Bind every local control before starting network work. TMDB can be slow or
+  // unavailable; playback controls must remain responsive while metadata loads.
+  setupEnhancer();
+  setupSubtitlePanel();
+  setupOwnControls();
+  setupPlayerGestures();
+  setupPlayerFullscreenAutoHide();
+  setupWatchCheck();
+  setupPlayerActions();
+  $('player-fullscreen').addEventListener('click', togglePlayerFullscreen);
+
   // Ask before creating the provider iframe. The selected action is held in
   // memory and applied only after the provider sends its ready event.
   prepareResumeChoice();
@@ -2589,16 +2616,8 @@ window.addEventListener('beforeunload', () => {
   // Start the preferred player immediately. TMDB metadata loads in parallel,
   // so the video does not wait for title details, posters, or episode lists.
   startPlayback();
-  setupEnhancer();
-  setupSubtitlePanel();
   if (state.type === 'tv') await setupTv();
   else await setupMovie();
-  $('player-fullscreen').addEventListener('click', togglePlayerFullscreen);
-  setupOwnControls();
-  setupPlayerGestures();
-  setupPlayerFullscreenAutoHide();
-  setupWatchCheck();
-  setupPlayerActions();
 })();
 
 /* ─── TV / D-PAD NAVIGATION ───
