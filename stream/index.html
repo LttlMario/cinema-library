@@ -1510,7 +1510,6 @@ function loadPlayer() {
   stopSubtitleDisplayLoop();
   subtitleCues = [];
   $('subtitle-layer').hidden = true;
-  autoNextEpisodeToken += 1;
   endRecommendationsShownForToken = 0;
   const inlineNext = $('next-episode-action');
   if (inlineNext) inlineNext.hidden = true;
@@ -1518,6 +1517,9 @@ function loadPlayer() {
   if (recommendationPanel) recommendationPanel.hidden = true;
   const serverId = state.server;
   const loadToken = ++playerLoadToken;
+  // Bind automatic episode advancement to this exact player load. A stale
+  // completion event from the previous iframe must never advance the new one.
+  autoNextEpisodeToken = loadToken;
   playerLoadStartedAt = performance.now();
   playerControlMetricRecorded = false;
   playerFrameMetricRecorded = false;
@@ -1986,7 +1988,9 @@ window.addEventListener('message', event => {
     else schedulePlaybackProgressSave();
   }
   if (shouldAutoNext) {
-    autoNextEpisodeToken += 1;
+    // Disarm before the async transition so duplicate provider "ended"
+    // messages cannot skip more than one episode.
+    autoNextEpisodeToken = 0;
     goNextEpisode(true);
   }
 });
@@ -2378,9 +2382,10 @@ function episodeCountFor(seasonNum) {
 function computeNext() {
   const curCount = episodeCountFor(state.season);
   if (curCount && state.episode < curCount) return { season: state.season, episode: state.episode + 1 };
-  const nextSeason = state.season + 1;
-  const exists = (tvData?.seasons || []).some(s => s.season_number === nextSeason);
-  if (exists) return { season: nextSeason, episode: 1 };
+  const nextSeason = (tvData?.seasons || [])
+    .filter(s => Number(s.season_number) > Number(state.season))
+    .sort((a, b) => Number(a.season_number) - Number(b.season_number))[0];
+  if (nextSeason) return { season: Number(nextSeason.season_number), episode: 1 };
   return null;
 }
 
