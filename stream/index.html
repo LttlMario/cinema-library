@@ -782,7 +782,13 @@ const serverUrlResolvers = {
 };
 function cinesrcEmbedUrl(raw) {
   const url = new URL(raw);
-  url.searchParams.set('controls', cinesrcServerPickerOpen ? 'true' : 'false');
+  // Keep CineSrc's own controls interactive and enable its documented
+  // automatic intro skipping. Muted startup is required by browsers that
+  // block unmuted autoplay in cross-origin/nested iframes.
+  url.searchParams.set('controls', 'true');
+  url.searchParams.set('autoplay', 'true');
+  url.searchParams.set('muted', 'true');
+  url.searchParams.set('autoskip', 'true');
   const lastServer = localStorage.getItem('cinemalibrary_cinesrc_lastserver_v1');
   if (lastServer) url.searchParams.set('lastserver', lastServer);
   return url.toString();
@@ -1909,6 +1915,12 @@ window.addEventListener('message', event => {
       return;
     }
     ownPaused = false;
+    // Playback began from muted autoplay; restore normal audio after the
+    // provider confirms that media is actually playing.
+    if (ownMuted) {
+      ownCommand('setMuted', [false]);
+      ownMuted = false;
+    }
     if (!providerTimeSignals) startSubtitleFallbackClock(playerLoadToken);
     startPlaybackHeartbeat(playerLoadToken);
     armWatchCheckTimer();
