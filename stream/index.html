@@ -252,6 +252,9 @@
     #own-picture { min-width:72px; }
     .custom-controls .control-spacer { margin-left:auto; }
     .player-hit-area { position:absolute; inset:0; z-index:2; cursor:default; }
+    /* Let Cinesrc's in-iframe controls (including Skip Intro) receive clicks.
+       The transparent gesture layer must not sit above the native player UI. */
+    .player-wrap:not(.external-provider) .player-hit-area { pointer-events:none; }
     .player-hit-area.server-picker-open { display:none; }
     .subtitle-layer { position:absolute; left:4%; right:4%; bottom:72px; z-index:20; display:flex; justify-content:center; pointer-events:none; text-align:center; isolation:isolate; }
     .subtitle-layer[hidden] { display:none; }
