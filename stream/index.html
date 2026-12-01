@@ -1090,11 +1090,15 @@ function showOwnControls() {
   $('player-back-action')?.classList.remove('tv-hidden');
   $('player-fullscreen')?.classList.remove('tv-hidden');
   wrap?.classList.remove('controls-idle');
-  // Keep Rioma controls available while the video is inside a
-  // cross-origin iframe. Pointer movement inside that iframe does not
-  // bubble to the parent document, so an idle timer can hide controls
-  // without any reliable way for the user to reveal them again.
   clearTimeout(window.__cinemaOwnControlsTimer);
+  window.__cinemaOwnControlsTimer = window.setTimeout(() => {
+    if (!ownPaused && !document.documentElement.classList.contains('keynav')) {
+      controls?.classList.add('controls-idle');
+      $('player-fullscreen')?.classList.add('tv-hidden');
+      $('player-back-action')?.classList.add('tv-hidden');
+      wrap?.classList.add('controls-idle');
+    }
+  }, 2000);
 }
 function hidePlayerError() {
   const panel = $('player-error');
@@ -2143,6 +2147,12 @@ function setupPlayerFullscreenAutoHide() {
     wrap.classList.remove('controls-idle');
     showOwnControls();
   };
+  const frame = $('player');
+  // Mouse events inside a cross-origin iframe cannot be observed by the
+  // parent document. Reveal controls on iframe entry and keep them visible
+  // while the pointer remains over the video; resume the idle timer on exit.
+  frame?.addEventListener('mouseenter', show, { passive: true });
+  frame?.addEventListener('mouseleave', show, { passive: true });
   // Keep the controls visible while the normal D-pad selection is active.
   window.__cinemaShowPlayerControls = show;
   ['pointermove', 'mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(eventName => {
