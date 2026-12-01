@@ -1636,7 +1636,9 @@ function loadPlayer() {
   stopPlaybackHeartbeat();
   lastPlaybackSignalAt = 0;
   stopSubtitleFallbackClock();
-  ownMuted = false;
+  // CineSrc starts muted so browser autoplay is permitted; audio is
+  // restored after the provider confirms playback has begun.
+  ownMuted = Number(state?.server) === 3;
   ownCurrentTime = 0;
   ownDuration = 0;
   updateOwnControls();
