@@ -1024,22 +1024,11 @@ function markPlayerMilestone(name) {
     performance.measure(`cinema-player-${name}`, { start: 'cinema-player-load-start', end: key });
   } catch {}
 }
-function restoreCinesrcAudio(loadToken = playerLoadToken) {
-  if (loadToken !== playerLoadToken || Number(state?.server) !== 3) return;
-  const applyAudio = () => {
-    if (loadToken !== playerLoadToken || Number(state?.server) !== 3) return;
-    // Some provider builds apply the muted autoplay state after the first
-    // play message. Reassert both mute and volume after playback is confirmed.
-    ownCommand('setMuted', [false]);
-    ownCommand('setVolume', [1]);
-    ownMuted = false;
-    const volume = $('own-volume');
-    if (volume) volume.value = '1';
-    updateOwnControls(true);
-  };
-  applyAudio();
-  window.setTimeout(applyAudio, 250);
-  window.setTimeout(applyAudio, 800);
+function requestProviderPlay(loadToken = playerLoadToken) {
+  if (loadToken !== playerLoadToken || !providerReady) return false;
+  playbackIntent = true;
+  ownCommand('play');
+  return true;
 }
 function requestProviderPlay(loadToken = playerLoadToken) {
   if (loadToken !== playerLoadToken || !providerReady) return false;
@@ -1111,22 +1100,34 @@ function seekOwn(seconds) {
 }
 function toggleOwnPlayback() {
   if (!providerReady) return;
-  const shouldPause = !ownPaused;
-  ownPaused = shouldPause;
-  if (shouldPause) {
-    playbackIntent = false;
-    ownCommand('pause');
-  } else {
-    requestProviderPlay(playerLoadToken);
-  }
-  if (shouldPause) {
-    stopSubtitleFallbackClock();
-    stopPlaybackHeartbeat();
-  } else {
+  // Autoplay starts muted for browser compatibility. The first deliberate
+  // Play press is a real user gesture, so use it to unlock audible playback.
+  if (Number(state?.server) === 3 && ownMuted) {
+    ownCommand('setMuted', [false]);
+    ownCommand('setVolume', [1]);
+    const volume = $('own-volume');
+    if (volume) volume.value = '1';
+    ownMuted = false;
+    playbackIntent = true;
+    ownPaused = false;
+    ownCommand('play');
     if (!providerTimeSignals) startSubtitleFallbackClock(playerLoadToken);
     startPlaybackHeartbeat(playerLoadToken);
+  } else {
+    const shouldPause = !ownPaused;
+    ownPaused = shouldPause;
+    if (shouldPause) {
+      playbackIntent = false;
+      ownCommand('pause');
+      stopSubtitleFallbackClock();
+      stopPlaybackHeartbeat();
+    } else {
+      requestProviderPlay(playerLoadToken);
+      if (!providerTimeSignals) startSubtitleFallbackClock(playerLoadToken);
+      startPlaybackHeartbeat(playerLoadToken);
+    }
   }
-  updateOwnControls();
+  updateOwnControls(true);
   updateSubtitleDisplay(ownCurrentTime);
   showOwnControls();
 }
@@ -2008,10 +2009,8 @@ window.addEventListener('message', event => {
       return;
     }
     ownPaused = false;
-    // Playback began from muted autoplay. Restore both mute state and
-    // audible volume, retrying briefly in case the provider applies its
-    // startup mute after the first play event.
-    restoreCinesrcAudio(playerLoadToken);
+    // Keep the muted state until the viewer presses Play. That click is
+    // the browser-approved gesture used to enable audible playback.
     if (!providerTimeSignals) startSubtitleFallbackClock(playerLoadToken);
     startPlaybackHeartbeat(playerLoadToken);
     armWatchCheckTimer();
