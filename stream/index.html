@@ -1561,6 +1561,9 @@ function loadPlayer() {
   const recommendationPanel = $('end-recommendations');
   if (recommendationPanel) recommendationPanel.hidden = true;
   const serverId = state.server;
+  // CineSRC is intentionally loaded muted for autoplay compatibility.
+  // Track that initial state so the confirmed play event can unmute it.
+  ownMuted = serverId === 3;
   const loadToken = ++playerLoadToken;
   // Bind automatic episode advancement to this exact player load. A stale
   // completion event from the previous iframe must never advance the new one.
