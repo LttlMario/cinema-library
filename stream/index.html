@@ -1105,10 +1105,13 @@ function toggleOwnPlayback() {
   if (Number(state?.server) === 3 && ownMuted) {
     ownCommand('setMuted', [false]);
     ownCommand('setVolume', [1]);
-    // Ask the provider for its actual audio state; the response is surfaced
-    // in Rioma so we can distinguish a rejected command from a silent source.
+    // Ask the provider for its actual audio state after the user gesture.
+    // Capture the active load token; using an undefined token here prevented
+    // the diagnostic getters from ever being sent.
+    const audioDiagnosticToken = playerLoadToken;
+    toast('Rioma: am activat sunetul și verific volumul CineSRC…');
     window.setTimeout(() => {
-      if (playerLoadToken !== loadToken || Number(state?.server) !== 3) return;
+      if (playerLoadToken !== audioDiagnosticToken || Number(state?.server) !== 3) return;
       ownCommand('getMuted');
       ownCommand('getVolume');
     }, 500);
