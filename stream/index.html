@@ -1105,6 +1105,13 @@ function toggleOwnPlayback() {
   if (Number(state?.server) === 3 && ownMuted) {
     ownCommand('setMuted', [false]);
     ownCommand('setVolume', [1]);
+    // Ask the provider for its actual audio state; the response is surfaced
+    // in Rioma so we can distinguish a rejected command from a silent source.
+    window.setTimeout(() => {
+      if (playerLoadToken !== loadToken || Number(state?.server) !== 3) return;
+      ownCommand('getMuted');
+      ownCommand('getVolume');
+    }, 500);
     const volume = $('own-volume');
     if (volume) volume.value = '1';
     ownMuted = false;
@@ -1928,6 +1935,24 @@ window.addEventListener('message', event => {
   const message = event.data || {};
   const payload = normalizePlayerPayload(message);
   const eventType = String(message.type || message.event || payload.event || '').toLowerCase();
+  if (eventType === 'cinesrc:response' || eventType === 'response') {
+    const command = String(message.command || payload.command || '');
+    const result = message.result ?? payload.result;
+    if (command === 'getMuted') {
+      ownMuted = Boolean(result);
+      updateOwnControls(true);
+      toast(ownMuted ? 'Diagnostic audio: playerul CineSRC este MUT.' : 'Diagnostic audio: playerul CineSRC este DEZACTIVAT MUT.');
+    } else if (command === 'getVolume') {
+      const volume = Number(result);
+      if (Number.isFinite(volume)) {
+        $('own-volume').value = String(volume);
+        toast(`Diagnostic audio: volum CineSRC ${Math.round(volume * 100)}%.`);
+      } else {
+        toast('Diagnostic audio: CineSRC nu a returnat nivelul volumului.');
+      }
+    }
+    return;
+  }
   if (eventType === 'cinesrc:sourceused' || eventType === 'sourceused') {
     const sourceId = payload.sourceId ?? message.sourceId ?? payload.source ?? message.source;
     if (sourceId !== undefined && sourceId !== null && String(sourceId)) {
