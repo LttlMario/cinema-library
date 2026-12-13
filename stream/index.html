@@ -202,13 +202,7 @@
     .next-episode-action { position:absolute; right:1rem; bottom:5.35rem; z-index:10; min-width:210px; border-color:rgba(255,255,255,.24); background:rgba(20,20,26,.94); color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.45); white-space:nowrap; text-align:center; }
     .next-episode-action:hover { background:var(--accent); color:#fff; }
     .player-fullscreen-action { position:absolute; right:.85rem; bottom:1.15rem; z-index:7; display:grid; place-items:center; width:42px; height:38px; padding:0; border:1px solid rgba(255,255,255,.42); border-radius:8px; background:rgba(10,10,14,.9); color:#fff; cursor:pointer; opacity:.92; box-shadow:0 4px 16px rgba(0,0,0,.5); transition:opacity .22s ease, transform .22s ease, background .18s ease, border-color .18s ease; }
-    /* The cross-origin player iframe owns mouse events, so a hidden overlay
-       control cannot be revealed by moving the mouse over the video. Keep
-       our control permanently available above the player in every mode. */
-    .player-wrap.controls-idle .player-fullscreen-action,
-    .player-wrap:fullscreen .player-fullscreen-action,
-    .player-wrap:-webkit-full-screen .player-fullscreen-action,
-    .player-wrap:-moz-full-screen .player-fullscreen-action { opacity:.92; pointer-events:auto; transform:none; }
+    /* The fullscreen button follows the same idle timeout as the rest of Rioma controls. */
     .player-fullscreen-action:hover { opacity:1; background:var(--accent); border-color:var(--accent-h); transform:translateY(-1px); }
     .player-fullscreen-action:focus-visible { opacity:1; outline:3px solid var(--accent-h); outline-offset:3px; }
     .custom-controls { position:absolute; left:0; right:0; bottom:0; z-index:8; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:12px 10px 10px; background:linear-gradient(transparent,rgba(0,0,0,.94) 46%); transition:opacity .2s,transform .2s; }
