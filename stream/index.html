@@ -1030,12 +1030,6 @@ function requestProviderPlay(loadToken = playerLoadToken) {
   ownCommand('play');
   return true;
 }
-function requestProviderPlay(loadToken = playerLoadToken) {
-  if (loadToken !== playerLoadToken || !providerReady) return false;
-  playbackIntent = true;
-  ownCommand('play');
-  return true;
-}
 function stopPlaybackHeartbeat() {
   if (playbackHeartbeatTimer) {
     clearInterval(playbackHeartbeatTimer);
@@ -1098,45 +1092,52 @@ function seekOwn(seconds) {
   ownCommand('seek', [next]);
   showOwnControls();
 }
+function enableCinesrcAudioFromGesture() {
+  // Never trust the cached mute flag here: volumechange can arrive before or
+  // after the user's click. Every deliberate start/resume explicitly restores
+  // both audio properties while the click is still the active user gesture.
+  const slider = $('own-volume');
+  let volume = Number(slider?.value);
+  if (!Number.isFinite(volume) || volume <= 0) volume = 1;
+  ownCommand('setVolume', [volume]);
+  ownCommand('setMuted', [false]);
+  ownMuted = false;
+  if (slider) slider.value = String(volume);
+
+  const audioDiagnosticToken = playerLoadToken;
+  toast('Rioma: activez sunetul și verific volumul CineSRC…');
+  window.setTimeout(() => {
+    if (playerLoadToken !== audioDiagnosticToken || Number(state?.server) !== 3) return;
+    ownCommand('getMuted');
+    ownCommand('getVolume');
+  }, 500);
+}
+
 function toggleOwnPlayback() {
   if (!providerReady) return;
-  // Autoplay starts muted for browser compatibility. The first deliberate
-  // Play press is a real user gesture, so use it to unlock audible playback.
-  if (Number(state?.server) === 3 && ownMuted) {
-    ownCommand('setMuted', [false]);
-    ownCommand('setVolume', [1]);
-    // Ask the provider for its actual audio state after the user gesture.
-    // Capture the active load token; using an undefined token here prevented
-    // the diagnostic getters from ever being sent.
-    const audioDiagnosticToken = playerLoadToken;
-    toast('Rioma: am activat sunetul și verific volumul CineSRC…');
-    window.setTimeout(() => {
-      if (playerLoadToken !== audioDiagnosticToken || Number(state?.server) !== 3) return;
-      ownCommand('getMuted');
-      ownCommand('getVolume');
-    }, 500);
-    const volume = $('own-volume');
-    if (volume) volume.value = '1';
-    ownMuted = false;
+  const isCinesrc = Number(state?.server) === 3;
+
+  // A muted, already-playing stream should be unmuted, not paused.
+  if (isCinesrc && !ownPaused && ownMuted) {
+    enableCinesrcAudioFromGesture();
+    playbackIntent = true;
+  } else if (ownPaused) {
+    // Also restore audio when the provider's cached mute flag says "unmuted":
+    // some volumechange messages omit fields or arrive out of order.
+    if (isCinesrc) enableCinesrcAudioFromGesture();
     playbackIntent = true;
     ownPaused = false;
     ownCommand('play');
     if (!providerTimeSignals) startSubtitleFallbackClock(playerLoadToken);
     startPlaybackHeartbeat(playerLoadToken);
   } else {
-    const shouldPause = !ownPaused;
-    ownPaused = shouldPause;
-    if (shouldPause) {
-      playbackIntent = false;
-      ownCommand('pause');
-      stopSubtitleFallbackClock();
-      stopPlaybackHeartbeat();
-    } else {
-      requestProviderPlay(playerLoadToken);
-      if (!providerTimeSignals) startSubtitleFallbackClock(playerLoadToken);
-      startPlaybackHeartbeat(playerLoadToken);
-    }
+    ownPaused = true;
+    playbackIntent = false;
+    ownCommand('pause');
+    stopSubtitleFallbackClock();
+    stopPlaybackHeartbeat();
   }
+
   updateOwnControls(true);
   updateSubtitleDisplay(ownCurrentTime);
   showOwnControls();
@@ -1463,7 +1464,15 @@ function setupOwnControls() {
   $('own-forward10').addEventListener('click', () => seekOwn(10));
   $('own-skip-intro').addEventListener('click', skipRiomaIntro);
   $('own-mute').addEventListener('click', toggleVolumeControl);
-  $('own-volume').addEventListener('input', event => ownCommand('setVolume', [Number(event.target.value)]));
+  $('own-volume').addEventListener('input', event => {
+    const volume = Math.max(0, Math.min(1, Number(event.target.value) || 0));
+    if (Number(state?.server) === 3) {
+      ownCommand('setMuted', [volume <= 0]);
+      ownMuted = volume <= 0;
+    }
+    ownCommand('setVolume', [volume]);
+    updateOwnControls(true);
+  });
   $('own-timeline').addEventListener('input', event => {
     if (ownDuration) ownCommand('seek', [(Number(event.target.value) / 100) * ownDuration]);
   });
@@ -2088,9 +2097,11 @@ window.addEventListener('message', event => {
     updateSubtitleDisplay(ownCurrentTime);
     applyResumeDecision();
   } else if (eventType === 'cinesrc:volumechange' || eventType === 'volumechange') {
-    ownMuted = Boolean(payload.muted);
+    // Do not turn a missing "muted" field into false; some provider messages
+    // contain only the volume value.
+    if (typeof payload.muted === 'boolean') ownMuted = payload.muted;
     const volume = Number(payload.volume);
-    if (Number.isFinite(volume)) $('own-volume').value = volume;
+    if (Number.isFinite(volume) && volume >= 0 && volume <= 1) $('own-volume').value = String(volume);
     updateOwnControls();
   }
   const providerStatus = String(payload.player_status || payload.status || '').toLowerCase();
