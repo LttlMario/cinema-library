@@ -1156,7 +1156,10 @@ function showOwnControls() {
   wrap?.classList.remove('controls-idle');
   clearTimeout(window.__cinemaOwnControlsTimer);
   window.__cinemaOwnControlsTimer = window.setTimeout(() => {
-    if (!ownPaused && !$('player')?.matches(':hover') && !document.documentElement.classList.contains('keynav')) {
+    // The video is a cross-origin iframe. While the pointer is over it,
+    // :hover stays true even after the mouse stops moving, blocking auto-hide.
+    // Activity outside the iframe re-arms this idle timer normally.
+    if (!ownPaused && !document.documentElement.classList.contains('keynav')) {
       controls?.classList.add('controls-idle');
       $('player-fullscreen')?.classList.add('tv-hidden');
       $('player-back-action')?.classList.add('tv-hidden');
