@@ -781,10 +781,11 @@ function cinesrcEmbedUrl(raw) {
   const url = new URL(raw);
   // Rioma owns playback controls. Disable CineSRC's in-frame controls and
   // automatic intro skipping so only the Rioma control bar is presented.
-  // Muted startup is required by browsers that block unmuted iframe autoplay.
+  // The viewer explicitly pressed "Redă" before this iframe is created.
+  // Request audible autoplay first; browsers may still enforce their own policy.
   url.searchParams.set('controls', 'false');
   url.searchParams.set('autoplay', 'true');
-  url.searchParams.set('muted', 'true');
+  url.searchParams.set('muted', 'false');
   url.searchParams.set('autoskip', 'false');
   const lastServer = localStorage.getItem('cinemalibrary_cinesrc_lastserver_v1');
   if (lastServer) url.searchParams.set('lastserver', lastServer);
@@ -1594,9 +1595,9 @@ function loadPlayer() {
   const recommendationPanel = $('end-recommendations');
   if (recommendationPanel) recommendationPanel.hidden = true;
   const serverId = state.server;
-  // CineSRC is intentionally loaded muted for autoplay compatibility.
-  // Track that initial state so the confirmed play event can unmute it.
-  ownMuted = serverId === 3;
+  // "Redă" is an explicit user action. Ask CineSRC to start with audio;
+  // retain the Play-button audio-unlock path only as a browser-policy fallback.
+  ownMuted = false;
   const loadToken = ++playerLoadToken;
   // Bind automatic episode advancement to this exact player load. A stale
   // completion event from the previous iframe must never advance the new one.
@@ -2012,8 +2013,14 @@ window.addEventListener('message', event => {
       ownCommand('pause');
       prepareResumeChoice();
     } else {
-      // The viewer already chose this title by pressing Redă in the catalog.
-      // Start the selected movie/episode as soon as Cinesrc reports ready.
+      // "Redă" was the user's explicit action. Ensure the provider is unmuted
+      // before starting, rather than requiring a second Play/Pause interaction.
+      if (Number(state?.server) === 3) {
+        const volume = Number($('own-volume')?.value);
+        ownCommand('setVolume', [Number.isFinite(volume) && volume > 0 ? volume : 1]);
+        ownCommand('setMuted', [false]);
+        ownMuted = false;
+      }
       requestProviderPlay(playerLoadToken);
     }
     updateOwnControls();
