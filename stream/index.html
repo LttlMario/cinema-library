@@ -212,7 +212,6 @@
        Keep the iframe clickable so Skip Intro and its native controls work. */
     #player { pointer-events:auto; }
     .player-wrap.external-provider #player:focus-visible { outline:4px solid var(--accent-h); outline-offset:-4px; }
-    .player-wrap.external-provider .player-hit-area { display:none !important; }
     .player-source-controls { position:absolute; top:.85rem; right:.85rem; z-index:14; display:flex; align-items:center; gap:.45rem; padding:.35rem; border:1px solid rgba(255,255,255,.2); border-radius:9px; background:rgba(10,10,14,.9); box-shadow:0 4px 16px rgba(0,0,0,.4); }
     .player-wrap.controls-idle .player-source-controls { opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-4px); }
     .provider-select { min-width: 150px; max-width: 220px; }
@@ -1508,7 +1507,6 @@ function openCinesrcServerPicker() {
     return;
   }
   cinesrcServerPickerOpen = true;
-  $('player-hit-area')?.classList.add('server-picker-open');
   $('own-server')?.setAttribute('aria-expanded', 'true');
   loadPlayer();
   toast('Selectează serverul din meniul Cinesrc.');
@@ -1519,7 +1517,6 @@ function closeCinesrcServerPicker(sourceId) {
   }
   if (!cinesrcServerPickerOpen) return;
   cinesrcServerPickerOpen = false;
-  $('player-hit-area')?.classList.remove('server-picker-open');
   $('own-server')?.setAttribute('aria-expanded', 'false');
   loadPlayer();
   toast(sourceId ? `Server Cinesrc selectat: ${sourceId}` : 'Selectorul de servere a fost închis.');
@@ -1569,7 +1566,6 @@ function syncUrl() {
 
 /* ─── PLAYER ─── */
 function loadPlayer() {
-  $('player-hit-area')?.classList.toggle('server-picker-open', cinesrcServerPickerOpen);
   $('own-server')?.setAttribute('aria-expanded', String(cinesrcServerPickerOpen));
   const nextProgressKey = progressIdentity();
   // Preserve the current position only while the loaded title/episode is
