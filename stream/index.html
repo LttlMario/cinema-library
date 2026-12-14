@@ -787,6 +787,8 @@ function cinesrcEmbedUrl(raw) {
   url.searchParams.set('autoplay', 'true');
   url.searchParams.set('muted', 'false');
   url.searchParams.set('autoskip', 'false');
+  // Rioma, not CineSRC, advances after a short end-credit grace period.
+  url.searchParams.set('autonext', 'false');
   const lastServer = localStorage.getItem('cinemalibrary_cinesrc_lastserver_v1');
   if (lastServer) url.searchParams.set('lastserver', lastServer);
   return url.toString();
@@ -913,6 +915,8 @@ const attemptedServers = new Set();
 const PROGRESS_KEY = 'cinemalibrary_progress';
 let playerLoadToken = 0;
 let autoNextEpisodeToken = 0;
+let autoNextEpisodeTimer = 0;
+const AUTO_NEXT_EPISODE_DELAY_MS = 10000;
 let ownPaused = true;
 let ownMuted = false;
 let ownCurrentTime = 0;
@@ -1602,6 +1606,8 @@ function loadPlayer() {
   // Bind automatic episode advancement to this exact player load. A stale
   // completion event from the previous iframe must never advance the new one.
   autoNextEpisodeToken = loadToken;
+  clearTimeout(autoNextEpisodeTimer);
+  autoNextEpisodeTimer = 0;
   riomaIntroSkippedForLoad = false;
   const skipIntroButton = $('own-skip-intro');
   if (skipIntroButton) skipIntroButton.hidden = true;
@@ -2135,10 +2141,15 @@ window.addEventListener('message', event => {
     else schedulePlaybackProgressSave();
   }
   if (shouldAutoNext) {
-    // Disarm before the async transition so duplicate provider "ended"
-    // messages cannot skip more than one episode.
+    // Give the viewer time to see the final moments and credits. Disarm
+    // immediately so duplicate provider completion events cannot queue
+    // multiple transitions for the same episode.
     autoNextEpisodeToken = 0;
-    goNextEpisode(true);
+    clearTimeout(autoNextEpisodeTimer);
+    autoNextEpisodeTimer = window.setTimeout(() => {
+      autoNextEpisodeTimer = 0;
+      if (loadToken === playerLoadToken && state?.type === 'tv') goNextEpisode(true);
+    }, AUTO_NEXT_EPISODE_DELAY_MS);
   }
 });
 
@@ -2553,6 +2564,10 @@ function updateNextBtn() {
 }
 
 async function goNextEpisode(isAutomatic = false) {
+  if (!isAutomatic) {
+    clearTimeout(autoNextEpisodeTimer);
+    autoNextEpisodeTimer = 0;
+  }
   const next = computeNext();
   if (!next) {
     if (!isAutomatic) toast('Următorul episod nu este disponibil.');
