@@ -2624,6 +2624,12 @@ $('modal-watch-btn').addEventListener('click', () => {
   lastPlaybackSelection = { item: { ...currentModalItem }, season: s, episode: e, provider: selectedProvider };
   reopenPopupAfterPlayer = true;
   if (new URLSearchParams(window.location.search).get('app') === 'tv') {
+    if (selectedProvider === 8) {
+      const hailmiUrl = selectedProviderUrl(currentModalItem, s, e, 8);
+      closeModal(true);
+      window.parent.postMessage({ type: 'open-in-tv-browser', url: hailmiUrl }, '*');
+      return;
+    }
     // On Samsung TV the catalog stays in the app, while playback is handed
     // to the real TFlix browser player. The return URL lets its Back/X action
     // restore this exact catalog view instead of opening another player page.
