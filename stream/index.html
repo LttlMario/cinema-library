@@ -927,6 +927,9 @@ let subtitleRequestController = null;
 let subtitleFallbackTimer = 0;
 let subtitleDisplayTimer = 0;
 let providerTimeSignals = 0;
+let providerClockTime = 0;
+let providerClockAt = 0;
+let providerPlaybackRate = 1;
 let playbackHeartbeatTimer = 0;
 let playbackRecoveryTimer = 0;
 let lastPlaybackSignalAt = 0;
@@ -996,6 +999,14 @@ function skipRiomaIntro() {
 
 function ownCommand(command, args = []) {
   if (isExternalProvider()) return false;
+  if (command === 'seek' && Number.isFinite(Number(args[0]))) {
+    ownCurrentTime = Math.max(0, Math.min(ownDuration || Infinity, Number(args[0])));
+    providerClockTime = ownCurrentTime;
+    providerClockAt = performance.now();
+    subtitleRenderedTime = -1;
+    updateSubtitleDisplay(ownCurrentTime);
+    updateOwnControls(true);
+  }
   const key = `${command}:${JSON.stringify(args)}`;
   const now = performance.now();
   // Samsung remotes can repeat an OK/Play key before the provider has
@@ -1270,15 +1281,22 @@ function updateSubtitleSettings() {
   try { localStorage.setItem('cinemalibrary_subtitle_settings', JSON.stringify({ bg, size, color })); } catch {}
   updateSubtitleDisplay();
 }
-function updateSubtitleDisplay(currentTime = ownCurrentTime) {
+function getSubtitlePlaybackTime() {
+  if (state?.server === 3 && providerTimeSignals > 0 && providerClockAt > 0 && !ownPaused) {
+    const elapsed = Math.max(0, (performance.now() - providerClockAt) / 1000);
+    return Math.max(0, Math.min(ownDuration || Infinity, providerClockTime + elapsed * providerPlaybackRate));
+  }
+  return ownCurrentTime;
+}
+
+function updateSubtitleDisplay(currentTime = getSubtitlePlaybackTime()) {
   const layer = $('subtitle-layer'), text = $('subtitle-text');
   if (!layer || !text) return;
   if (ownPaused) { subtitleRenderedTime = -1; text.textContent = ''; layer.hidden = true; return; }
   const time = Number(currentTime) || 0;
-  // Providers may send timeupdate much faster than the subtitle cadence.
-  // Avoid repeating the same textContent/layout work on every message while
-  // keeping a fresh render at least every 80ms for accurate cue changes.
-  if (subtitleRenderedTime >= 0 && Math.abs(time - subtitleRenderedTime) < 0.025) return;
+  // Render from the interpolated provider clock between authoritative timeupdate
+  // messages; keep cue changes aligned to the media clock, not a stale snapshot.
+  if (subtitleRenderedTime >= 0 && Math.abs(time - subtitleRenderedTime) < 0.005) return;
   subtitleRenderedTime = time;
   const adjusted = time + subtitleOffset;
   if (adjusted < subtitleLastTime) subtitleCursor = 0;
@@ -1339,7 +1357,7 @@ function startSubtitleDisplayLoop() {
   subtitleLastTime = -1;
   subtitleRenderedTime = -1;
   updateSubtitleDisplay(ownCurrentTime);
-  subtitleDisplayTimer = window.setInterval(() => updateSubtitleDisplay(ownCurrentTime), 50);
+  subtitleDisplayTimer = window.setInterval(() => updateSubtitleDisplay(getSubtitlePlaybackTime()), 16);
 }
 function stopSubtitleFallbackClock() {
   if (subtitleFallbackTimer) { clearInterval(subtitleFallbackTimer); subtitleFallbackTimer = 0; }
@@ -1591,10 +1609,22 @@ function readParams() {
     const progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
     const key = `${type}-${id}`;
     const saved = progress.find(x => `${x.media_type || (x.title ? 'movie' : 'tv')}-${x.id}` === key);
-    out.resumeAt = Number(saved?.progressSeconds) || 0;
+    const savedItems = progress
+      .filter(x => `${x.media_type || (x.title ? 'movie' : 'tv')}-${x.id}` === key)
+      .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+    const requestedSeason = parseInt(p.get('s'), 10);
+    const requestedEpisode = parseInt(p.get('e'), 10);
+    const explicitEpisode = type === 'tv' && (p.has('s') || p.has('e'));
+    const saved = explicitEpisode
+      ? savedItems.find(x =>
+          (!Number.isFinite(requestedSeason) || Number(x.season || 1) === requestedSeason) &&
+          (!Number.isFinite(requestedEpisode) || Number(x.episode || 1) === requestedEpisode))
+      : savedItems[0];
     out.savedSeason = Number(saved?.season) || 1;
     out.savedEpisode = Number(saved?.episode) || 1;
-  } catch { out.resumeAt = 0; out.savedSeason = 1; out.savedEpisode = 1; }
+    out.resumeAt = (!explicitEpisode || Boolean(saved)) ? Number(saved?.progressSeconds) || 0 : 0;
+    out.resumePromptEligible = out.resumeAt >= 30;
+  } catch { out.resumeAt = 0; out.savedSeason = 1; out.savedEpisode = 1; out.resumePromptEligible = false; }
   if (type === 'tv') {
     out.season  = parseInt(p.get('s'), 10) || out.savedSeason || 1;
     out.episode = parseInt(p.get('e'), 10) || out.savedEpisode || 1;
@@ -1747,16 +1777,11 @@ function loadPlayer() {
   playbackIntent = false;
   // The resume choice is displayed before this iframe is created. Preserve
   // it while the provider loads and apply it only after the provider is ready.
-  if (!hasResumeAvailable()) {
-    resumePromptShown = false;
-    resumeDecision = null;
-  }
   watchCheckShown = false;
   stopWatchCheckTimer();
   $('watch-check-prompt').hidden = true;
-  $('resume-prompt').hidden = true;
-  resumePromptShown = false;
-  resumeDecision = null;
+  // Keep a resume choice across internal iframe/source reloads. A fresh page
+  // entry (readParams) is the only place that creates a new resume offer.
   providerTimeSignals = 0;
   playbackRecoveryUsed = false;
   stopPlaybackHeartbeat();
@@ -1803,8 +1828,9 @@ function scheduleAutomaticSubtitleLoad(loadToken) {
 }
 
 function hasResumeAvailable() {
-  const seconds = Math.floor(Number(state?.resumeAt) || 0);
-  return seconds >= 30 && (!ownDuration || seconds < ownDuration - 45);
+  const seconds = Number(state?.resumeAt) || 0;
+  return Boolean(state?.resumePromptEligible) && seconds >= 30 &&
+    (!ownDuration || seconds < ownDuration - 45);
 }
 
 function prepareResumeChoice() {
@@ -1834,6 +1860,7 @@ function formatPlaybackTime(seconds) {
 function chooseResumeDecision(decision) {
   if (!['continue', 'restart'].includes(decision)) return;
   resumeDecision = decision;
+  state.resumePromptEligible = false;
   $('resume-prompt').hidden = true;
   ownPaused = true;
   playbackIntent = true;
@@ -1843,7 +1870,8 @@ function chooseResumeDecision(decision) {
 function applyResumeDecision() {
   if (!resumePlayerReady || !resumeDecision || resumeDecisionAppliedToken === playerLoadToken) return;
   resumeDecisionAppliedToken = playerLoadToken;
-  const target = resumeDecision === 'continue' ? Math.floor(Number(state.resumeAt) || 0) : 0;
+  const target = resumeDecision === 'continue' ? Math.max(0, Number(state.resumeAt) || 0) : 0;
+  state.resumePromptEligible = false;
   if (resumeDecision === 'restart') {
     state.resumeAt = 0;
     clearPlaybackProgress();
@@ -1865,16 +1893,17 @@ function savePlaybackProgress() {
       release_date: item.release_date || '', first_air_date: item.first_air_date || '',
       vote_average: item.vote_average || 0, genre_ids: item.genre_ids || [],
       ...(state.type === 'tv' ? { season: state.season, episode: state.episode } : {}),
-      progressSeconds: Math.max(0, Math.floor(Number(state.resumeAt) || 0)),
+      progressSeconds: Math.max(0, Number(state.resumeAt) || 0),
       updatedAt: Date.now()
     };
-    const key = `${state.type}-${state.id}`;
+    const key = progressIdentity();
     let previous = [];
     try {
       const parsed = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
       previous = Array.isArray(parsed) ? parsed : [];
     } catch {}
-    const saved = previous.filter(x => `${x.media_type || (x.title ? 'movie' : 'tv')}-${x.id}` !== key);
+    const saved = previous.filter(x =>
+      `${x.media_type || (x.title ? 'movie' : 'tv')}-${x.id}-${x.season || 1}-${x.episode || 1}` !== key);
     localStorage.setItem(PROGRESS_KEY, JSON.stringify([entry, ...saved].slice(0, 30)));
 
     // Keep a durable recent-history entry as soon as the title is opened.
@@ -1903,9 +1932,9 @@ function schedulePlaybackProgressSave() {
 
 function clearPlaybackProgress() {
   try {
-    const key = `${state.type}-${state.id}`;
+    const key = progressIdentity();
     const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]')
-      .filter(x => `${x.media_type || (x.title ? 'movie' : 'tv')}-${x.id}` !== key);
+      .filter(x => `${x.media_type || (x.title ? 'movie' : 'tv')}-${x.id}-${x.season || 1}-${x.episode || 1}` !== key);
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(saved));
   } catch {}
 }
@@ -2083,14 +2112,16 @@ window.addEventListener('message', event => {
     readyLoader?.setAttribute('aria-hidden', 'true');
     resumePlayerReady = true;
     const waitingForResumeChoice = hasResumeAvailable() && !resumeDecision;
-    ownPaused = waitingForResumeChoice;
+    ownPaused = waitingForResumeChoice || Boolean(resumeDecision);
     playbackIntent = false;
     if (waitingForResumeChoice) {
       ownCommand('pause');
       prepareResumeChoice();
+    } else if (resumeDecision) {
+      // Seek before Play; otherwise the provider may start at zero and race
+      // the delayed seek command.
+      applyResumeDecision();
     } else {
-      // "Redă" was the user's explicit action. Ensure the provider is unmuted
-      // before starting, rather than requiring a second Play/Pause interaction.
       if (Number(state?.server) === 3) {
         const volume = Number($('own-volume')?.value);
         ownCommand('setVolume', [Number.isFinite(volume) && volume > 0 ? volume : 1]);
@@ -2101,7 +2132,6 @@ window.addEventListener('message', event => {
     }
     updateOwnControls();
     showOwnControls();
-    applyResumeDecision();
     scheduleAutomaticSubtitleLoad(playerLoadToken);
   } else if (eventType === 'cinesrc:play' || eventType === 'play') {
     if (!providerReady) return;
@@ -2114,14 +2144,6 @@ window.addEventListener('message', event => {
       stopPlaybackHeartbeat();
       updateOwnControls();
       showOwnControls();
-      return;
-    }
-    if (hasResumeAvailable() && !resumeDecision) {
-      ownPaused = true;
-      ownCommand('pause');
-      stopSubtitleFallbackClock();
-      updateOwnControls();
-      prepareResumeChoice();
       return;
     }
     ownPaused = false;
@@ -2138,6 +2160,8 @@ window.addEventListener('message', event => {
     stopSubtitleFallbackClock();
     stopPlaybackHeartbeat();
     stopWatchCheckTimer();
+    providerClockTime = ownCurrentTime;
+    providerClockAt = performance.now();
     updateOwnControls();
     showOwnControls();
   } else if (eventType === 'cinesrc:timeupdate' || eventType === 'timeupdate') {
@@ -2151,14 +2175,13 @@ window.addEventListener('message', event => {
     stopSubtitleFallbackClock();
     ownCurrentTime = Number(payload.currentTime ?? payload.player_progress) || 0;
     ownDuration = Number(payload.duration ?? payload.player_duration ?? payload.duration_seconds) || ownDuration;
+    providerClockTime = ownCurrentTime;
+    providerClockAt = performance.now();
+    const reportedRate = Number(payload.playbackRate ?? payload.playback_rate ?? payload.rate);
+    if (Number.isFinite(reportedRate) && reportedRate > 0 && reportedRate <= 4) providerPlaybackRate = reportedRate;
     if (!playerFrameMetricRecorded && ownCurrentTime > 0) {
       playerFrameMetricRecorded = true;
       markPlayerMilestone('first-frame-signal');
-    }
-    if (hasResumeAvailable() && !resumeDecision) {
-      ownPaused = true;
-      ownCommand('pause');
-      prepareResumeChoice();
     }
     updateOwnControls();
     updateRiomaSkipIntro();
@@ -2166,11 +2189,6 @@ window.addEventListener('message', event => {
     applyResumeDecision();
   } else if (eventType === 'cinesrc:loadedmetadata' || eventType === 'loadedmetadata') {
     ownDuration = Number(payload.duration ?? payload.player_duration ?? payload.duration_seconds) || ownDuration;
-    if (hasResumeAvailable() && !resumeDecision) {
-      ownPaused = true;
-      ownCommand('pause');
-      prepareResumeChoice();
-    }
     updateOwnControls();
     updateRiomaSkipIntro();
     updateSubtitleDisplay(ownCurrentTime);
@@ -2715,7 +2733,7 @@ function persistCurrentPlayback() {
   if (!state) return;
   const current = Number(ownCurrentTime) || 0;
   const saved = Number(state.resumeAt) || 0;
-  if (current > 0) state.resumeAt = Math.floor(current);
+  if (current > 0) state.resumeAt = Math.round(current * 1000) / 1000;
   else if (!Number.isFinite(saved)) state.resumeAt = 0;
   savePlaybackProgress();
 }
