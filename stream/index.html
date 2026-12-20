@@ -348,7 +348,6 @@
     .player-error button { min-height:38px; padding:.55rem 1rem; border:1px solid var(--accent-h); border-radius:8px; background:var(--accent); color:#fff; font:700 .8rem system-ui,sans-serif; cursor:pointer; }
     .player-error button:focus-visible { outline:3px solid var(--accent-h); outline-offset:3px; }
     .resume-prompt {
-      display: none !important;
       position: absolute; inset: 0; z-index: 5; place-items: center;
       padding: 1rem; background: rgba(0,0,0,.72); backdrop-filter: blur(5px);
     }
@@ -1499,6 +1498,8 @@ function toggleVolumeControl() {
 }
 function setupOwnControls() {
   $('own-play').addEventListener('click', toggleOwnPlayback);
+  $('resume-continue')?.addEventListener('click', () => chooseResumeDecision('continue'));
+  $('resume-restart')?.addEventListener('click', () => chooseResumeDecision('restart'));
   $('own-restart').addEventListener('click', () => ownCommand('seek', [0]));
   $('own-back10').addEventListener('click', () => seekOwn(-10));
   $('own-forward10').addEventListener('click', () => seekOwn(10));
@@ -1591,10 +1592,12 @@ function readParams() {
     const key = `${type}-${id}`;
     const saved = progress.find(x => `${x.media_type || (x.title ? 'movie' : 'tv')}-${x.id}` === key);
     out.resumeAt = Number(saved?.progressSeconds) || 0;
-  } catch { out.resumeAt = 0; }
+    out.savedSeason = Number(saved?.season) || 1;
+    out.savedEpisode = Number(saved?.episode) || 1;
+  } catch { out.resumeAt = 0; out.savedSeason = 1; out.savedEpisode = 1; }
   if (type === 'tv') {
-    out.season  = parseInt(p.get('s'), 10) || 1;
-    out.episode = parseInt(p.get('e'), 10) || 1;
+    out.season  = parseInt(p.get('s'), 10) || out.savedSeason || 1;
+    out.episode = parseInt(p.get('e'), 10) || out.savedEpisode || 1;
   }
   return out;
 }
@@ -1751,6 +1754,9 @@ function loadPlayer() {
   watchCheckShown = false;
   stopWatchCheckTimer();
   $('watch-check-prompt').hidden = true;
+  $('resume-prompt').hidden = true;
+  resumePromptShown = false;
+  resumeDecision = null;
   providerTimeSignals = 0;
   playbackRecoveryUsed = false;
   stopPlaybackHeartbeat();
@@ -1797,27 +1803,55 @@ function scheduleAutomaticSubtitleLoad(loadToken) {
 }
 
 function hasResumeAvailable() {
-  return false;
+  const seconds = Math.floor(Number(state?.resumeAt) || 0);
+  return seconds >= 30 && (!ownDuration || seconds < ownDuration - 45);
 }
 
 function prepareResumeChoice() {
-  // Resume prompts are intentionally disabled. Progress is still saved for
-  // the library history, but playback starts without an interruption.
-  return;
+  if (!hasResumeAvailable() || resumePromptShown) return;
+  const prompt = $('resume-prompt');
+  const detail = $('resume-prompt-text');
+  if (!prompt) return;
+  detail.textContent = `Ai rămas la ${formatPlaybackTime(state.resumeAt)}. Cum vrei să continui?`;
+  prompt.hidden = false;
+  resumePromptShown = true;
+  ownPaused = true;
+  playbackIntent = false;
+  showOwnControls();
+  window.setTimeout(() => document.dispatchEvent(new Event('rioma:focus-resume')), 0);
+}
+
+function formatPlaybackTime(seconds) {
+  const value = Math.max(0, Math.floor(Number(seconds) || 0));
+  const hours = Math.floor(value / 3600);
+  const minutes = Math.floor((value % 3600) / 60);
+  const secs = value % 60;
+  return hours
+    ? `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+    : `${minutes}:${String(secs).padStart(2, '0')}`;
+}
+
+function chooseResumeDecision(decision) {
+  if (!['continue', 'restart'].includes(decision)) return;
+  resumeDecision = decision;
+  $('resume-prompt').hidden = true;
+  ownPaused = true;
+  playbackIntent = true;
+  if (resumePlayerReady) applyResumeDecision();
 }
 
 function applyResumeDecision() {
   if (!resumePlayerReady || !resumeDecision || resumeDecisionAppliedToken === playerLoadToken) return;
   resumeDecisionAppliedToken = playerLoadToken;
-  if (resumeDecision === 'continue') {
-    ownCommand('seek', [Math.floor(state.resumeAt)]);
-    ownPaused = false;
-    requestProviderPlay(playerLoadToken);
-  } else {
-    ownCommand('seek', [0]);
-    ownPaused = false;
-    requestProviderPlay(playerLoadToken);
+  const target = resumeDecision === 'continue' ? Math.floor(Number(state.resumeAt) || 0) : 0;
+  if (resumeDecision === 'restart') {
+    state.resumeAt = 0;
+    clearPlaybackProgress();
   }
+  ownCommand('seek', [target]);
+  ownPaused = false;
+  playbackIntent = true;
+  requestProviderPlay(playerLoadToken);
 }
 
 function savePlaybackProgress() {
