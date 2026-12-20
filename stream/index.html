@@ -1219,6 +1219,49 @@ function parseSubtitles(text) {
   }).filter(item => item && Number.isFinite(item.start) && Number.isFinite(item.end) && item.text)
     .sort((a, b) => a.start - b.start);
 }
+
+function normalizeSubtitleText(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// OpenSubtitles can return several uploads for the same TMDB title/episode.
+// Rank the complete metadata records instead of blindly taking the first file.
+// TMDB ID/season/episode are already sent to the API; these signals help choose
+// the strongest upload among the exact-title results.
+function rankSubtitleCandidates(items, preferredLanguage = 'ro') {
+  const preferred = String(preferredLanguage || 'ro').toLowerCase().split(',')[0];
+  return (Array.isArray(items) ? items : []).flatMap(item => {
+    const attributes = item?.attributes || {};
+    const files = Array.isArray(attributes.files) ? attributes.files : [];
+    return files.filter(file => file?.file_id).map(file => {
+      const language = String(attributes.language || item?.language || '').toLowerCase();
+      const release = String(attributes.release || attributes.movie_name || 'Subtitrare');
+      const releaseText = normalizeSubtitleText(release);
+      const titleText = normalizeSubtitleText(state?.title || '');
+      const downloads = Number(attributes.download_count || 0);
+      const rating = Number(attributes.ratings || attributes.rating || 0);
+      const votes = Number(attributes.votes || attributes.ratings_count || 0);
+      let score = 35; // The API query already constrains the TMDB title/episode.
+      if (language === preferred) score += 18;
+      else if (language === 'ro' && preferred === 'ro') score += 18;
+      else score -= 12;
+      if (titleText && releaseText.includes(titleText)) score += 10;
+      score += Math.min(16, Math.log10(downloads + 1) * 5);
+      if (rating > 0) score += Math.min(12, rating * 1.2);
+      if (votes > 0) score += Math.min(6, Math.log10(votes + 1) * 2);
+      if (attributes.machine_translated === true) score -= 18;
+      if (attributes.ai_translated === true) score -= 10;
+      if (attributes.foreign_parts === true) score -= 14;
+      if (attributes.sub_type === 'hearing_impaired') score -= 2;
+      score = Math.max(0, Math.min(100, Math.round(score)));
+      return {
+        id: file.file_id, language, release, downloads, score,
+        attributes, file
+      };
+    });
+  }).sort((a, b) => b.score - a.score || b.downloads - a.downloads);
+}
 function updateSubtitleSettings() {
   const text = $('subtitle-text');
   const bg = Number($('subtitle-bg')?.value || 78), size = Number($('subtitle-size')?.value || 22), color = $('subtitle-color')?.value || '#fff';
@@ -1236,7 +1279,7 @@ function updateSubtitleDisplay(currentTime = ownCurrentTime) {
   // Providers may send timeupdate much faster than the subtitle cadence.
   // Avoid repeating the same textContent/layout work on every message while
   // keeping a fresh render at least every 80ms for accurate cue changes.
-  if (subtitleRenderedTime >= 0 && Math.abs(time - subtitleRenderedTime) < 0.08) return;
+  if (subtitleRenderedTime >= 0 && Math.abs(time - subtitleRenderedTime) < 0.025) return;
   subtitleRenderedTime = time;
   const adjusted = time + subtitleOffset;
   if (adjusted < subtitleLastTime) subtitleCursor = 0;
@@ -1297,7 +1340,7 @@ function startSubtitleDisplayLoop() {
   subtitleLastTime = -1;
   subtitleRenderedTime = -1;
   updateSubtitleDisplay(ownCurrentTime);
-  subtitleDisplayTimer = window.setInterval(() => updateSubtitleDisplay(ownCurrentTime), 220);
+  subtitleDisplayTimer = window.setInterval(() => updateSubtitleDisplay(ownCurrentTime), 50);
 }
 function stopSubtitleFallbackClock() {
   if (subtitleFallbackTimer) { clearInterval(subtitleFallbackTimer); subtitleFallbackTimer = 0; }
@@ -1370,8 +1413,8 @@ function setupSubtitlePanel() {
       const params = new URLSearchParams({ tmdb_id: state.id, type: state.type, season: String(state.season || 1), episode: String(state.episode || 1), languages: $('subtitle-language').value });
       const response = await fetchSubtitle(subtitleApiUrl(`/api/subtitles/search?${params}`), controller); const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || 'Căutarea online nu este disponibilă pe acest server.');
-      subtitleResults = (payload.data || []).flatMap(item => (item.attributes?.files || []).map(file => ({ id:file.file_id, language:item.attributes.language, release:item.attributes.release || 'Subtitrare', downloads:item.attributes.download_count || 0 })));
-      $('subtitle-results').innerHTML = subtitleResults.map((item, i) => `<option value="${i}">${esc(item.language.toUpperCase())} · ${esc(item.release)} · ${item.downloads} descărcări</option>`).join('');
+      subtitleResults = rankSubtitleCandidates(payload.data, $('subtitle-language').value);
+      $('subtitle-results').innerHTML = subtitleResults.map((item, i) => `<option value="${i}">${esc(item.language.toUpperCase())} · ${esc(item.release)} · potrivire ${item.score}/100 · ${item.downloads} descărcări</option>`).join('');
       $('subtitle-results').hidden = !subtitleResults.length; $('subtitle-load').hidden = !subtitleResults.length; selectedSubtitleFileId = subtitleResults[0]?.id || null;
       status.textContent = subtitleResults.length ? `${subtitleResults.length} rezultate găsite.` : 'Nu am găsit subtitrări.';
     } catch (error) { if (error.name !== 'AbortError') status.textContent = error.message || 'Căutarea online a eșuat.'; }
@@ -1404,9 +1447,8 @@ async function autoLoadRomanianSubtitle(loadToken) {
   subtitleAutoController?.abort();
   const controller = new AbortController();
   subtitleAutoController = controller;
-  const cacheKey = `cinemalibrary_subtitle_${state.type}_${state.id}_${state.season || 1}_${state.episode || 1}_ro`;
+  let cacheKey = '';
   let cachedContent = '';
-  try { cachedContent = localStorage.getItem(cacheKey) || ''; } catch {}
   try {
     const status = $('subtitle-status');
     if (status) status.textContent = 'Se caută automat subtitrarea în română…';
@@ -1416,12 +1458,16 @@ async function autoLoadRomanianSubtitle(loadToken) {
     let searchPayload = {};
     try { searchPayload = JSON.parse(searchText); } catch { throw new Error('Româna este solicitată automat de sursa Rioma. Căutarea suplimentară online necesită un backend securizat.'); }
     if (!searchResponse.ok) throw new Error(searchPayload.error || 'Căutarea online nu este disponibilă.');
-    subtitleResults = (searchPayload.data || []).flatMap(item => (item.attributes?.files || []).map(file => ({ id:file.file_id, language:item.attributes.language, release:item.attributes.release || 'Subtitrare', downloads:item.attributes.download_count || 0 })));
+    subtitleResults = rankSubtitleCandidates(searchPayload.data, 'ro').filter(item => item.language === 'ro');
     selectedSubtitleFileId = subtitleResults[0]?.id || null;
     if (!selectedSubtitleFileId) { if (status) status.textContent = 'Nu am găsit automat subtitrare în română pentru acest titlu.'; return; }
-    // Never trust a stale/partial subtitle cache entry. If it cannot be
-    // parsed into cues, fetch fresh content instead of silently showing none.
+    const selectedCandidate = subtitleResults[0];
+    // Cache by the exact selected upload ID. The previous title-only cache key
+    // could silently reuse a different upload after the API ranking changed.
+    cacheKey = `cinemalibrary_subtitle_${state.type}_${state.id}_${state.season || 1}_${state.episode || 1}_ro_${selectedSubtitleFileId}`;
+    try { cachedContent = localStorage.getItem(cacheKey) || ''; } catch {}
     if (cachedContent && !parseSubtitles(cachedContent).length) cachedContent = '';
+    if (status) status.textContent = `Cea mai bună potrivire română găsită: ${selectedCandidate.score}/100 · ${selectedCandidate.release}.`;
     const content = cachedContent || await (async () => {
       const contentResponse = await fetchSubtitle(subtitleApiUrl(`/api/subtitles/content?file_id=${encodeURIComponent(selectedSubtitleFileId)}`), controller);
       if (!contentResponse.ok) throw new Error('Subtitrarea nu a putut fi descărcată.');
@@ -1433,7 +1479,7 @@ async function autoLoadRomanianSubtitle(loadToken) {
     subtitleOffset = 0;
     try { localStorage.setItem(cacheKey, content); } catch {}
     startSubtitleDisplayLoop();
-    if (status) status.textContent = `Subtitrarea română a fost încărcată automat (${subtitleCues.length} replici).`;
+    if (status) status.textContent = `Subtitrarea română selectată automat (${subtitleResults[0]?.score || 0}/100, ${subtitleCues.length} replici).`;
   } catch (error) {
     if (error.name === 'AbortError') return;
     if (token === subtitleAutoToken && loadToken === playerLoadToken && $('subtitle-status')) $('subtitle-status').textContent = error.message || 'Româna este solicitată automat de sursa Rioma.';
