@@ -1608,7 +1608,6 @@ function readParams() {
   try {
     const progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '[]');
     const key = `${type}-${id}`;
-    const saved = progress.find(x => `${x.media_type || (x.title ? 'movie' : 'tv')}-${x.id}` === key);
     const savedItems = progress
       .filter(x => `${x.media_type || (x.title ? 'movie' : 'tv')}-${x.id}` === key)
       .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
@@ -1662,6 +1661,9 @@ function loadPlayer() {
   stopSubtitleDisplayLoop();
   subtitleCues = [];
   $('subtitle-layer').hidden = true;
+  providerClockTime = 0;
+  providerClockAt = 0;
+  providerPlaybackRate = 1;
   endRecommendationsShownForToken = 0;
   const inlineNext = $('next-episode-action');
   if (inlineNext) inlineNext.hidden = true;
@@ -1909,8 +1911,9 @@ function savePlaybackProgress() {
     // Keep a durable recent-history entry as soon as the title is opened.
     // This survives leaving the TV app and is separate from the resume point.
     const historyItem = libraryItemFromState();
+    const historyKey = libraryId(historyItem);
     const history = readLibrary(LIBRARY_KEYS.history)
-      .filter(x => libraryId(x) !== key);
+      .filter(x => libraryId(x) !== historyKey);
     writeLibrary(LIBRARY_KEYS.history, [historyItem, ...history]);
   } catch {}
 }
@@ -2731,7 +2734,7 @@ function navigateBackFromPlayer() {
 $('back-btn').addEventListener('click', navigateBackFromPlayer);
 function persistCurrentPlayback() {
   if (!state) return;
-  const current = Number(ownCurrentTime) || 0;
+  const current = Number(getSubtitlePlaybackTime()) || 0;
   const saved = Number(state.resumeAt) || 0;
   if (current > 0) state.resumeAt = Math.round(current * 1000) / 1000;
   else if (!Number.isFinite(saved)) state.resumeAt = 0;
