@@ -771,6 +771,11 @@ const serverUrlResolvers = {
 };
 function cinesrcEmbedUrl(raw) {
   const url = new URL(raw);
+  // Start at the saved position when the viewer chose Continue. CineSRC
+  // receives this in the iframe URL; the parent seek command can race startup.
+  if (resumeDecision === 'continue' && Number(state?.resumeAt) > 15) {
+    url.searchParams.set('startAt', String(Math.floor(Number(state.resumeAt))));
+  }
   // Rioma owns playback controls. Disable CineSRC's in-frame controls and
   // automatic intro skipping so only the Rioma control bar is presented.
   // The viewer explicitly pressed "Redă" before this iframe is created.
@@ -1909,6 +1914,12 @@ function applyResumeDecision() {
     state.resumeAt = 0;
     clearPlaybackProgress();
   }
+  if (Number(state?.server) === 3 && resumeDecision === 'continue' && target > 15) {
+    // Recreate CineSRC with startAt so the saved offset is applied before
+    // playback begins, rather than racing a postMessage seek on startup.
+    loadPlayer();
+    return;
+  }
   ownCommand('seek', [target]);
   ownPaused = false;
   playbackIntent = true;
@@ -2222,6 +2233,7 @@ window.addEventListener('message', event => {
     lastPlaybackSignalAt = performance.now();
     stopSubtitleFallbackClock();
     ownCurrentTime = Number(payload.currentTime ?? payload.player_progress) || 0;
+    if (state?.server === 3) state.resumeAt = ownCurrentTime;
     ownDuration = Number(payload.duration ?? payload.player_duration ?? payload.duration_seconds) || ownDuration;
     providerClockTime = ownCurrentTime;
     providerClockAt = performance.now();
