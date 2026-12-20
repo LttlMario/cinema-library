@@ -781,6 +781,8 @@ const serverUrlResolvers = {
     url.searchParams.set('episodeSelector', '1');
     url.searchParams.set('nextEpisode', '1');
     url.searchParams.set('autoplayNextEpisode', '0');
+    // Enable EmbedHeaven's native Skip Intro control in its own player chrome.
+    url.searchParams.set('skipIntro', '1');
     return url.toString();
   }
 };
