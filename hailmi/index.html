@@ -732,7 +732,7 @@ const ENHANCER_PRESETS = {
 };
 
 const SERVERS = [
-  { id: 7, name: 'VipStreamMovies', note: 'Sursa video Hailmi — VipStreamMovies.' },
+  { id: 7, name: 'EmbedHeaven', note: 'Sursa video Hailmi — EmbedHeaven.' },
 ];
 let cinesrcServerPickerOpen = new URLSearchParams(location.search).get('server-picker') === '1';
 
@@ -757,9 +757,22 @@ const serverUrlResolvers = {
     ? `https://www.2embed.cc/embed/${p.id}`
     : `https://www.2embed.cc/embedtv/${p.id}&s=${p.season}&e=${p.episode}`
   ,
-  7: (p) => p.type === 'movie'
-    ? `https://vipstreammovies.com/embed/movie/${p.id}`
-    : `https://vipstreammovies.com/embed/tv/${p.id}/${p.season}/${p.episode}`
+  7: (p) => {
+    const path = p.type === 'movie'
+      ? `/movie/${p.id}`
+      : `/tv/${p.id}/${p.season}/${p.episode}`;
+    const url = new URL(path, 'https://player.embedheaven.st');
+    url.searchParams.set('chromeless', '1');
+    url.searchParams.set('showServersTab', '0');
+    url.searchParams.set('color', 'E50914');
+    url.searchParams.set('autoplay', '1');
+    url.searchParams.set('autoSubs', '1');
+    url.searchParams.set('subLang', p.subtitle === 'en' ? 'en' : 'ro');
+    url.searchParams.set('episodeSelector', '0');
+    url.searchParams.set('nextEpisode', '0');
+    url.searchParams.set('autoplayNextEpisode', '0');
+    return url.toString();
+  }
 };
 function cinesrcEmbedUrl(raw) {
   const url = new URL(raw);
@@ -1753,15 +1766,12 @@ function loadPlayer() {
     if (isExternalProvider()) {
       // The iframe load event only confirms that the embed document loaded.
       // It does not prove that Hailmi can control the media inside it.
-      providerReady = Number(state?.server) !== 7;
+      providerReady = true;
       clearTimeout(providerReadyFallbackTimer);
       loader.classList.add('hide');
       loader.setAttribute('aria-hidden', 'true');
       updateOwnControls(true);
-      if (Number(state?.server) === 7) {
-        showOwnControls();
-        toast('Hailmi test: verific dacă VipStreamMovies expune evenimente de control.');
-      }
+      if (Number(state?.server) === 7) showOwnControls();
       return;
     }
     // Some WebViews receive the provider's ready postMessage late. Show the
@@ -2065,20 +2075,47 @@ function normalizePlayerPayload(message) {
 
 window.addEventListener('message', event => {
   const isCinesrcOrigin = event.origin === 'https://cinesrc.st' || event.origin.endsWith('.cinesrc.st');
+  const isEmbedHeavenOrigin = event.origin === 'https://player.embedheaven.st' || event.origin.endsWith('.embedheaven.st');
   const isVipOrigin = event.origin === 'https://vipstreammovies.com' || event.origin.endsWith('.vipstreammovies.com');
   const isKnownNestedProviderOrigin = event.origin === 'https://nextgencloudfabric.com' || event.origin.endsWith('.nextgencloudfabric.com');
-  if (!isCinesrcOrigin && !isVipOrigin && !isKnownNestedProviderOrigin) return;
+  if (!isCinesrcOrigin && !isEmbedHeavenOrigin && !isVipOrigin && !isKnownNestedProviderOrigin) return;
   const playerFrame = $('player');
   if (!playerFrame) return;
   // Cinesrc messages must come from the exact active iframe. VipStreamMovies
   // may forward player events from its own nested media frame; accept those
   // only while Hailmi is explicitly playing server 7.
   const isDirectPlayerMessage = event.source === playerFrame.contentWindow;
-  const isActiveVipMessage = Number(state?.server) === 7 && (isVipOrigin || isKnownNestedProviderOrigin);
-  if (!isDirectPlayerMessage && !isActiveVipMessage) return;
+  const isActiveExternalMessage = Number(state?.server) === 7 && (isEmbedHeavenOrigin || isVipOrigin || isKnownNestedProviderOrigin);
+  if (!isDirectPlayerMessage && !isActiveExternalMessage) return;
   const message = event.data || {};
   const payload = normalizePlayerPayload(message);
   const eventType = String(message.type || message.event || payload.event || '').toLowerCase();
+
+  // EmbedHeaven documents progress/theater messages, not transport commands.
+  // Use its real progress events for Hailmi's timeline and watch history;
+  // never pretend that Play/Pause/Seek are remotely controllable.
+  if (Number(state?.server) === 7 && isEmbedHeavenOrigin &&
+      (eventType === 'embedheaven:progress' || payload.timestamp != null ||
+       payload.progress != null || payload.currentTime != null)) {
+    const current = Number(payload.progress ?? payload.currentTime);
+    const duration = Number(payload.duration);
+    if (Number.isFinite(current) && current >= 0) {
+      ownCurrentTime = current;
+      providerClockTime = current;
+      providerClockAt = performance.now();
+      providerTimeSignals += 1;
+      lastPlaybackSignalAt = performance.now();
+      if (Number.isFinite(duration) && duration > 0) ownDuration = duration;
+      if (current > 0) {
+        ownPaused = false;
+        markPlayerMilestone('first-frame-signal');
+        armWatchCheckTimer();
+      }
+      updateOwnControls(true);
+      schedulePlaybackProgressSave();
+    }
+    return;
+  }
   if (Number(state?.server) === 7) {
     vipProviderMessageCount += 1;
     vipProviderLastEvent = eventType || 'message';
