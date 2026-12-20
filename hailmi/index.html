@@ -202,7 +202,7 @@
     .next-episode-action { position:absolute; right:1rem; bottom:5.35rem; z-index:10; min-width:210px; border-color:rgba(255,255,255,.24); background:rgba(20,20,26,.94); color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.45); white-space:nowrap; text-align:center; }
     .next-episode-action:hover { background:var(--accent); color:#fff; }
     .player-fullscreen-action { position:absolute; right:.85rem; bottom:1.15rem; z-index:7; display:grid; place-items:center; width:42px; height:38px; padding:0; border:1px solid rgba(255,255,255,.42); border-radius:8px; background:rgba(10,10,14,.9); color:#fff; cursor:pointer; opacity:.92; box-shadow:0 4px 16px rgba(0,0,0,.5); transition:opacity .22s ease, transform .22s ease, background .18s ease, border-color .18s ease; }
-    /* The fullscreen button follows the same idle timeout as the rest of Rioma controls. */
+    /* The fullscreen button follows the same idle timeout as the rest of Hailmi controls. */
     .player-fullscreen-action:hover { opacity:1; background:var(--accent); border-color:var(--accent-h); transform:translateY(-1px); }
     .player-fullscreen-action:focus-visible { opacity:1; outline:3px solid var(--accent-h); outline-offset:3px; }
     .custom-controls { position:absolute; left:0; right:0; bottom:0; z-index:8; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:12px 10px 10px; background:linear-gradient(transparent,rgba(0,0,0,.94) 46%); transition:opacity .2s,transform .2s; }
@@ -538,7 +538,7 @@
     <button class="back-btn" id="back-btn" title="Înapoi" aria-label="Înapoi">
       <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
-    <div class="logo" id="logo">Cinema Library</div>
+    <div class="logo" id="logo">Hailmi</div>
     <div class="now-title" id="now-title" aria-live="polite">Se încarcă playerul…</div>
     <a class="contribute-btn" id="contribute-btn" href="../contribute.html" title="Contribuie la Cinema Library" aria-label="Contribuie la Cinema Library">
       <span aria-hidden="true">♥</span><span class="s-name">Contribuie</span>
@@ -551,7 +551,7 @@
       <div class="player-wrap" id="player-wrap">
         <div class="player-loading" id="player-loading" role="status" aria-live="polite" aria-label="Se încarcă playerul"><div class="spinner" aria-hidden="true"></div></div>
         <div class="player-error" id="player-error" role="alert" hidden><p id="player-error-text">Redarea a întâmpinat o problemă.</p><button id="player-error-retry" type="button">Reîncearcă</button></div>
-        <iframe id="player" title="Player video Cinema Library" allowfullscreen allow="autoplay *; encrypted-media *; picture-in-picture *; fullscreen *; web-share *"></iframe>
+        <iframe id="player" title="Player video Hailmi" allowfullscreen allow="autoplay *; encrypted-media *; picture-in-picture *; fullscreen *; web-share *"></iframe>
         <div class="picture-overlay" id="picture-overlay" aria-hidden="true"></div>
         <button class="player-back-action" id="player-back-action" type="button" title="Înapoi la popup" aria-label="Înapoi la popup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Înapoi</span></button>
         <div class="player-source-controls" id="player-source-controls" aria-label="Surse video">
@@ -763,22 +763,22 @@ const serverUrlResolvers = {
 };
 function cinesrcEmbedUrl(raw) {
   const url = new URL(raw);
-  // Rioma owns playback controls. Disable CineSRC's in-frame controls and
-  // automatic intro skipping so only the Rioma control bar is presented.
+  // Hailmi uses the VipStreamMovies source. Disable CineSRC's in-frame controls and
+  // automatic intro skipping so the Hailmi interface is presented.
   // The viewer explicitly pressed "Redă" before this iframe is created.
   // Request audible autoplay first; browsers may still enforce their own policy.
   url.searchParams.set('controls', 'false');
   url.searchParams.set('autoplay', 'true');
   url.searchParams.set('muted', 'false');
   url.searchParams.set('autoskip', 'false');
-  // Rioma, not CineSRC, advances after a short end-credit grace period.
+  // Hailmi is dedicated to VipStreamMovies after a short end-credit grace period.
   url.searchParams.set('autonext', 'false');
   const lastServer = localStorage.getItem('cinemalibrary_cinesrc_lastserver_v1');
   if (lastServer) url.searchParams.set('lastserver', lastServer);
   return url.toString();
 }
 function subtitleParam(p, key) {
-  // Rioma expects a single language code. Romanian is the default for both
+  // Hailmi expects a single language code. Romanian is the default for both
   // web and TV; the local subtitle loader remains available as a fallback.
   const language = p.subtitle === 'en' ? 'en' : 'ro';
   return `&${key}=${language}`;
@@ -1100,7 +1100,7 @@ function enableCinesrcAudioFromGesture() {
   if (slider) slider.value = String(volume);
 
   const audioDiagnosticToken = playerLoadToken;
-  toast('Rioma: activez sunetul și verific volumul CineSRC…');
+  toast('Hailmi: sursa VipStreamMovies este pregătită.');
   window.setTimeout(() => {
     if (playerLoadToken !== audioDiagnosticToken || Number(state?.server) !== 3) return;
     ownCommand('getMuted');
@@ -1275,7 +1275,7 @@ function updateSubtitleSettings() {
   if (text) { text.style.backgroundColor = `rgba(0,0,0,${bg / 100})`; text.style.fontSize = `${size}px`; text.style.color = color; }
   if ($('subtitle-bg-value')) $('subtitle-bg-value').textContent = `${bg}%`;
   if ($('subtitle-size-value')) $('subtitle-size-value').textContent = `${size}px`;
-  try { localStorage.setItem('cinemalibrary_subtitle_settings', JSON.stringify({ bg, size, color })); } catch {}
+  try { localStorage.setItem('hailmi_subtitle_settings', JSON.stringify({ bg, size, color })); } catch {}
   updateSubtitleDisplay();
 }
 function getSubtitlePlaybackTime() {
@@ -1470,7 +1470,7 @@ async function autoLoadRomanianSubtitle(loadToken) {
     const searchResponse = await fetchSubtitle(subtitleApiUrl(`/api/subtitles/search?${params}`), controller);
     const searchText = await searchResponse.text();
     let searchPayload = {};
-    try { searchPayload = JSON.parse(searchText); } catch { throw new Error('Româna este solicitată automat de sursa Rioma. Căutarea suplimentară online necesită un backend securizat.'); }
+    try { searchPayload = JSON.parse(searchText); } catch { throw new Error('Româna este solicitată automat de sursa Hailmi. Căutarea suplimentară online necesită un backend securizat.'); }
     if (!searchResponse.ok) throw new Error(searchPayload.error || 'Căutarea online nu este disponibilă.');
     subtitleResults = rankSubtitleCandidates(searchPayload.data, 'ro').filter(item => item.language === 'ro');
     selectedSubtitleFileId = subtitleResults[0]?.id || null;
