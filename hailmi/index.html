@@ -212,6 +212,16 @@
        Keep the iframe clickable so Skip Intro and its native controls work. */
     #player { pointer-events:auto; }
     .player-wrap.external-provider #player:focus-visible { outline:4px solid var(--accent-h); outline-offset:-4px; }
+    /* Native EmbedHeaven chrome is the visible interface. Hailmi's controls
+       remain in the DOM as modular extensions, without overlaying the player. */
+    .player-wrap.embedheaven-mode .custom-controls,
+    .player-wrap.embedheaven-mode .player-source-controls,
+    .player-wrap.embedheaven-mode .player-fullscreen-action,
+    .player-wrap.embedheaven-mode .player-back-action,
+    .player-wrap.embedheaven-mode .picture-overlay,
+    .player-wrap.embedheaven-mode .subtitle-layer,
+    .player-wrap.embedheaven-mode .subtitle-panel { display:none !important; }
+    .player-wrap.embedheaven-mode #player { pointer-events:auto; }
     .player-source-controls { position:absolute; top:.85rem; right:.85rem; z-index:14; display:flex; align-items:center; gap:.45rem; padding:.35rem; border:1px solid rgba(255,255,255,.2); border-radius:9px; background:rgba(10,10,14,.9); box-shadow:0 4px 16px rgba(0,0,0,.4); }
     .player-wrap.controls-idle .player-source-controls { opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-4px); }
     .provider-select { min-width: 150px; max-width: 220px; }
@@ -556,7 +566,7 @@
         <button class="player-back-action" id="player-back-action" type="button" title="Înapoi la popup" aria-label="Înapoi la popup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Înapoi</span></button>
         <div class="player-source-controls" id="player-source-controls" aria-label="Surse video">
           <select id="own-provider" class="provider-select" aria-label="Alege playerul" title="Alege playerul">
-            <option value="7">VipStreamMovies</option>
+            <option value="7">EmbedHeaven</option>
           </select>
           <button id="own-server" type="button" aria-label="Alege serverul Cinesrc" title="Alege serverul Cinesrc">▣ Server</button>
         </div>
@@ -762,14 +772,14 @@ const serverUrlResolvers = {
       ? `/movie/${p.id}`
       : `/tv/${p.id}/${p.season}/${p.episode}`;
     const url = new URL(path, 'https://player.embedheaven.st');
-    url.searchParams.set('chromeless', '1');
-    url.searchParams.set('showServersTab', '0');
+    // Native EmbedHeaven UI; Hailmi controls remain as a modular extension layer.
+    url.searchParams.set('showServersTab', '1');
     url.searchParams.set('color', 'E50914');
     url.searchParams.set('autoplay', '1');
     url.searchParams.set('autoSubs', '1');
     url.searchParams.set('subLang', p.subtitle === 'en' ? 'en' : 'ro');
-    url.searchParams.set('episodeSelector', '0');
-    url.searchParams.set('nextEpisode', '0');
+    url.searchParams.set('episodeSelector', '1');
+    url.searchParams.set('nextEpisode', '1');
     url.searchParams.set('autoplayNextEpisode', '0');
     return url.toString();
   }
@@ -1696,8 +1706,9 @@ function loadPlayer() {
   const recommendationPanel = $('end-recommendations');
   if (recommendationPanel) recommendationPanel.hidden = true;
   const serverId = state.server;
-  // "Redă" is an explicit user action. Ask CineSRC to start with audio;
-  // retain the Play-button audio-unlock path only as a browser-policy fallback.
+  // EmbedHeaven owns the visible UI; retain Hailmi controls for future extensions.
+  $('player-wrap')?.classList.toggle('embedheaven-mode', Number(serverId) === 7);
+  // "Redă" is an explicit user action; EmbedHeaven receives autoplay=1 on iframe creation.
   ownMuted = false;
   const loadToken = ++playerLoadToken;
   // Bind automatic episode advancement to this exact player load. A stale
@@ -1770,8 +1781,7 @@ function loadPlayer() {
       clearTimeout(providerReadyFallbackTimer);
       loader.classList.add('hide');
       loader.setAttribute('aria-hidden', 'true');
-      updateOwnControls(true);
-      if (Number(state?.server) === 7) showOwnControls();
+      if (Number(state?.server) !== 7) updateOwnControls(true);
       return;
     }
     // Some WebViews receive the provider's ready postMessage late. Show the
