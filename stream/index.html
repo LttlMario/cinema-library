@@ -1225,10 +1225,10 @@ function applyOwnPicture(value) {
 function parseSubtitles(text) {
   // Accept both SubRip (.srt) and WebVTT (.vtt), including BOMs, CRLF,
   // cue identifiers, VTT cue settings and timestamps with 1–3 ms digits.
-  const clean = String(text || '').replace(/^\\uFEFF/, '').replace(/\\r/g, '');
-  const blocks = clean.split(/\\n[ \\t]*\\n+/);
+  const clean = String(text || '').replace(/^\uFEFF/, '').replace(/\r/g, '');
+  const blocks = clean.split(/\n[ \t]*\n+/);
   const parseTime = value => {
-    const match = String(value || '').trim().match(/^(?:(\\d{1,2}):)?(\\d{2}):(\\d{2})[,.](\\d{1,3})/);
+    const match = String(value || '').trim().match(/^(?:(\d{1,2}):)?(\d{2}):(\d{2})[,.](\d{1,3})/);
     if (!match) return NaN;
     const hours = Number(match[1] || 0);
     const minutes = Number(match[2]);
@@ -1239,19 +1239,19 @@ function parseSubtitles(text) {
   };
   const cues = [];
   for (const block of blocks) {
-    const lines = block.trim().split('\\n');
-    if (!lines.length || /^(WEBVTT|NOTE|STYLE|REGION)(?:\\s|$)/i.test(lines[0])) continue;
+    const lines = block.trim().split('\n');
+    if (!lines.length || /^(WEBVTT|NOTE|STYLE|REGION)(?:\s|$)/i.test(lines[0])) continue;
     const timingIndex = lines.findIndex(line => line.includes('-->'));
     if (timingIndex < 0) continue;
     const timing = lines[timingIndex].split('-->');
     if (timing.length < 2) continue;
     const start = parseTime(timing[0]);
     // Ignore VTT cue settings (e.g. align:start) after the end timestamp.
-    const endToken = timing[1].trim().split(/\\s+/)[0];
+    const endToken = timing[1].trim().split(/\s+/)[0];
     const end = parseTime(endToken);
-    const cueText = lines.slice(timingIndex + 1).join('\\n')
+    const cueText = lines.slice(timingIndex + 1).join('\n')
       .replace(/<[^>]*>/g, '')
-      .replace(/\\{\\\\an[1-9]\\}/g, '')
+      .replace(/\{\\an[1-9]\}/g, '')
       .trim();
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || !cueText) continue;
     cues.push({ start, end, text: cueText });
