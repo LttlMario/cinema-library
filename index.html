@@ -1088,12 +1088,6 @@
           <option value="5">ScreenScape — player extern</option>
           <option value="6">2Embed — player extern</option>
           <option value="7">VipStreamMovies</option>
-          <option value="9">🟢 ★ Strigil — test TMDB</option>
-          <option value="10">🟢 ★ VidScene — test TMDB</option>
-          <option value="11">🟢 ★ EmbedHeaven — test TMDB</option>
-          <option value="12">🟢 ★ Chillflix — test TMDB</option>
-          <option value="13">🟢 ★ XXIKU — test TMDB</option>
-          <option value="14" disabled>🟢 ★ Vidsuper — necesită instalare proprie</option>
         </select>
       </div>
       <div class="modal-provider-wrap modal-vip-variant-wrap" id="modal-vip-variant-wrap" hidden>
@@ -1610,33 +1604,7 @@ function selectedProviderUrl(item, season = 1, episode = 1, provider = 3) {
       ? `https://vipstreammovies.com/embed/movie/${item.id}`
       : `https://vipstreammovies.com/embed/tv/${item.id}/${season}/${episode}`;
   }
-  if (Number(provider) === 9) {
-    return type === 'movie'
-      ? `https://strigil.cc/embed/movie/${item.id}?autoPlay=true&sub=ro&theme=E50914`
-      : `https://strigil.cc/embed/tv/${item.id}/${season}/${episode}?autoPlay=true&sub=ro&theme=E50914`;
-  }
-  if (Number(provider) === 10) {
-    return type === 'movie'
-      ? `https://player.vidscene.app/movie/${item.id}?autoplay=false&languages=ro&theme=E50914`
-      : `https://player.vidscene.app/tv/${item.id}/${season}/${episode}?autoplay=false&languages=ro&theme=E50914`;
-  }
-  if (Number(provider) === 11) {
-    return type === 'movie'
-      ? `https://player.embedheaven.st/movie/${item.id}?autoplay=0&autoSubs=1&subLang=ro&showServersTab=1&color=E50914`
-      : `https://player.embedheaven.st/tv/${item.id}/${season}/${episode}?autoplay=0&autoSubs=1&subLang=ro&showServersTab=1&color=E50914`;
-  }
-  if (Number(provider) === 12) {
-    return type === 'movie'
-      ? `https://www.chillflix.lol/embed/movie/${item.id}?autoplay=false&watchparty=false`
-      : `https://www.chillflix.lol/embed/tv/${item.id}/${season}/${episode}?autoplay=false&watchparty=false`;
-  }
-  if (Number(provider) === 13) {
-    return type === 'movie'
-      ? `https://player.xxiku.com/embed/movie/${item.id}?anime=0&best=1&auto=1&style=glass&color=e50914&play=e50914`
-      : `https://player.xxiku.com/embed/tv/${item.id}/${season}/${episode}?anime=0&best=1&auto=1&style=glass&color=e50914&play=e50914`;
-  }
-  // Vidsuper is self-hosted and has no public shared embed host. It remains
-  // visible as a disabled test option until we deploy our own instance.
+
   return null;
 }
 
@@ -2327,8 +2295,7 @@ async function openModal(item) {
   rememberTitle(currentModalItem);
   const preferredProvider = Number(localStorage.getItem(MODAL_PROVIDER_KEY) || 3);
   const preferredIsVip = preferredProvider === 7 || preferredProvider === 8;
-  const preferredIsExternalTest = [9, 10, 11, 12, 13].includes(preferredProvider);
-  if ($('modal-provider')) $('modal-provider').value = preferredIsVip ? '7' : ([3, 4, 5, 6].includes(preferredProvider) || preferredIsExternalTest ? String(preferredProvider) : '3');
+  if ($('modal-provider')) $('modal-provider').value = preferredIsVip ? '7' : ([3, 4, 5, 6].includes(preferredProvider) ? String(preferredProvider) : '3');
   if ($('modal-vip-variant')) $('modal-vip-variant').value = preferredProvider === 8 ? '8' : '7';
   if ($('modal-vip-variant-wrap')) $('modal-vip-variant-wrap').hidden = !preferredIsVip;
   resetModalTrailer();
@@ -2623,7 +2590,7 @@ document.getElementById('modal-provider')?.addEventListener('change', event => {
   if (vipSelected) {
     const variant = Number($('modal-vip-variant')?.value || 7);
     localStorage.setItem(MODAL_PROVIDER_KEY, String(variant));
-  } else if ([3, 4, 5, 6, 9, 10, 11, 12, 13].includes(value)) {
+  } else if ([3, 4, 5, 6].includes(value)) {
     localStorage.setItem(MODAL_PROVIDER_KEY, String(value));
   }
 });
@@ -2650,7 +2617,7 @@ $('modal-watch-btn').addEventListener('click', () => {
   const selectedProvider = baseProvider === 7
     ? Number($('modal-vip-variant')?.value || 7)
     : baseProvider;
-  if ([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(selectedProvider)) localStorage.setItem(MODAL_PROVIDER_KEY, String(selectedProvider));
+  if ([3, 4, 5, 6, 7, 8].includes(selectedProvider)) localStorage.setItem(MODAL_PROVIDER_KEY, String(selectedProvider));
   const openServerPicker = openServerPickerNext;
   openServerPickerNext = false;
   const s = parseInt($('season-select')?.value  || 1);
@@ -2682,7 +2649,7 @@ $('modal-watch-btn').addEventListener('click', () => {
   lastPlaybackSelection = { item: { ...currentModalItem }, season: s, episode: e, provider: selectedProvider };
   reopenPopupAfterPlayer = true;
   if (new URLSearchParams(window.location.search).get('app') === 'tv') {
-    if (selectedProvider === 8 || [9, 10, 11, 12, 13].includes(selectedProvider)) {
+    if (selectedProvider === 8) {
       const externalPlayerUrl = selectedProviderUrl(currentModalItem, s, e, selectedProvider);
       closeModal(true);
       if (externalPlayerUrl) {
