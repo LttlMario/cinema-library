@@ -1086,11 +1086,12 @@ function updateOwnControls(force = false) {
   play.disabled = !providerReady;
   mute.textContent = ownMuted ? '🔇' : '🔊';
   updateRiomaSkipIntro();
-  timeline.value = ownDuration ? Math.min(100, (ownCurrentTime / ownDuration) * 100) : 0;
-  time.textContent = `${ownFormatTime(ownCurrentTime)} / ${ownFormatTime(ownDuration)}`;
+  const displayTime = getSubtitlePlaybackTime();
+  timeline.value = ownDuration ? Math.min(100, (displayTime / ownDuration) * 100) : 0;
+  time.textContent = `${ownFormatTime(displayTime)} / ${ownFormatTime(ownDuration)}`;
 }
 function seekOwn(seconds) {
-  const next = Math.max(0, Math.min(ownDuration || Infinity, ownCurrentTime + seconds));
+  const next = Math.max(0, Math.min(ownDuration || Infinity, getSubtitlePlaybackTime() + seconds));
   ownCommand('seek', [next]);
   showOwnControls();
 }
@@ -1133,6 +1134,10 @@ function toggleOwnPlayback() {
     if (!providerTimeSignals) startSubtitleFallbackClock(playerLoadToken);
     startPlaybackHeartbeat(playerLoadToken);
   } else {
+    const pausedAt = getSubtitlePlaybackTime();
+    ownCurrentTime = pausedAt;
+    providerClockTime = pausedAt;
+    providerClockAt = performance.now();
     ownPaused = true;
     playbackIntent = false;
     ownCommand('pause');
@@ -2158,6 +2163,8 @@ window.addEventListener('message', event => {
     updateOwnControls();
     showOwnControls();
   } else if (eventType === 'cinesrc:pause' || eventType === 'pause') {
+    const pausedAt = getSubtitlePlaybackTime();
+    ownCurrentTime = pausedAt;
     ownPaused = true;
     playbackIntent = false;
     stopSubtitleFallbackClock();
