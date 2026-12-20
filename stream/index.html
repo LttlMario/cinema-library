@@ -2167,6 +2167,18 @@ window.addEventListener('message', event => {
     providerClockAt = performance.now();
     updateOwnControls();
     showOwnControls();
+  } else if (['cinesrc:seeking', 'seeking', 'cinesrc:seeked', 'seeked'].includes(eventType)) {
+    // Some provider builds emit explicit seek events before their next regular
+    // timeupdate. Move the subtitle clock immediately to that exact media time.
+    const seekTime = Number(payload.currentTime ?? payload.player_progress);
+    if (Number.isFinite(seekTime) && seekTime >= 0) {
+      ownCurrentTime = seekTime;
+      providerClockTime = seekTime;
+      providerClockAt = performance.now();
+      subtitleRenderedTime = -1;
+      updateOwnControls(true);
+      updateSubtitleDisplay(seekTime);
+    }
   } else if (eventType === 'cinesrc:timeupdate' || eventType === 'timeupdate') {
     if (!providerReady) {
       providerReady = true;
