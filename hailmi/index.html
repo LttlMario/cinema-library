@@ -784,6 +784,11 @@ function subtitleParam(p, key) {
   return `&${key}=${language}`;
 }
 function isExternalProvider() { return Number(state?.server) !== 3; }
+function getProviderCommandOrigin() {
+  if (Number(state?.server) === 3) return 'https://cinesrc.st';
+  if (Number(state?.server) === 7 && providerCommandProtocol === 'cinesrc-compatible' && providerCommandOrigin) return providerCommandOrigin;
+  return '';
+}
 function resumeParam(p) {
   return Number.isFinite(p.resumeAt) && p.resumeAt > 15 ? `&startAt=${Math.floor(p.resumeAt)}` : '';
 }
@@ -906,6 +911,10 @@ let ownMuted = false;
 let ownCurrentTime = 0;
 let ownDuration = 0;
 let providerReady = false;
+let providerCommandOrigin = '';
+let providerCommandProtocol = '';
+let vipProviderMessageCount = 0;
+let vipProviderLastEvent = '';
 let subtitleCues = [];
 let subtitleOffset = 0;
 let subtitleCursor = 0;
@@ -990,7 +999,8 @@ function skipRiomaIntro() {
 }
 
 function ownCommand(command, args = []) {
-  if (isExternalProvider()) return false;
+  const targetOrigin = getProviderCommandOrigin();
+  if (!targetOrigin) return false;
   if (command === 'seek' && Number.isFinite(Number(args[0]))) {
     ownCurrentTime = Math.max(0, Math.min(ownDuration || Infinity, Number(args[0])));
     providerClockTime = ownCurrentTime;
@@ -1007,7 +1017,7 @@ function ownCommand(command, args = []) {
   if ((command === 'play' || command === 'pause') && key === lastOwnCommandKey && now - lastOwnCommandAt < 180) return false;
   lastOwnCommandKey = key;
   lastOwnCommandAt = now;
-  $('player')?.contentWindow?.postMessage({ type: 'cinesrc:command', command, args }, 'https://cinesrc.st');
+  $('player')?.contentWindow?.postMessage({ type: 'cinesrc:command', command, args }, targetOrigin);
   return true;
 }
 function markPlayerMilestone(name) {
@@ -1075,7 +1085,12 @@ function updateOwnControls(force = false) {
   if (!play || !mute || !timeline || !time) return;
   play.textContent = ownPaused ? '▶' : '❚❚';
   play.setAttribute('aria-label', ownPaused ? 'Redare' : 'Pauză');
-  play.disabled = !providerReady;
+  const commandBridgeReady = Boolean(getProviderCommandOrigin());
+  play.disabled = !providerReady || !commandBridgeReady;
+  timeline.disabled = !commandBridgeReady || !ownDuration;
+  if (mute) mute.disabled = !commandBridgeReady;
+  $('own-volume')?.toggleAttribute('disabled', !commandBridgeReady);
+  $('own-quality')?.toggleAttribute('disabled', !commandBridgeReady);
   mute.textContent = ownMuted ? '🔇' : '🔊';
   updateRiomaSkipIntro();
   const displayTime = getSubtitlePlaybackTime();
@@ -1100,9 +1115,9 @@ function enableCinesrcAudioFromGesture() {
   if (slider) slider.value = String(volume);
 
   const audioDiagnosticToken = playerLoadToken;
-  toast('Hailmi: sursa VipStreamMovies este pregătită.');
+  toast('Hailmi: solicitare audio trimisă către sursă.');
   window.setTimeout(() => {
-    if (playerLoadToken !== audioDiagnosticToken || Number(state?.server) !== 3) return;
+    if (playerLoadToken !== audioDiagnosticToken || !getProviderCommandOrigin()) return;
     ownCommand('getMuted');
     ownCommand('getVolume');
   }, 500);
@@ -1110,7 +1125,11 @@ function enableCinesrcAudioFromGesture() {
 
 function toggleOwnPlayback() {
   if (!providerReady) return;
-  const isCinesrc = Number(state?.server) === 3;
+  if (!getProviderCommandOrigin()) {
+    toast('VipStreamMovies nu a confirmat încă un protocol de control pentru Hailmi.');
+    return;
+  }
+  const isCinesrc = Number(state?.server) === 3 || Number(state?.server) === 7;
 
   // A muted, already-playing stream should be unmuted, not paused.
   if (isCinesrc && !ownPaused && ownMuted) {
@@ -1522,7 +1541,7 @@ function setupOwnControls() {
   $('own-mute').addEventListener('click', toggleVolumeControl);
   $('own-volume').addEventListener('input', event => {
     const volume = Math.max(0, Math.min(1, Number(event.target.value) || 0));
-    if (Number(state?.server) === 3) {
+    if (Number(state?.server) === 3 || Number(state?.server) === 7) {
       ownCommand('setMuted', [volume <= 0]);
       ownMuted = volume <= 0;
     }
@@ -1693,6 +1712,10 @@ function loadPlayer() {
   resumePlayerReady = false;
   resumeDecisionAppliedToken = 0;
   const src = serverUrlResolvers[state.server](state);
+  providerCommandOrigin = Number(state.server) === 3 ? 'https://cinesrc.st' : '';
+  providerCommandProtocol = Number(state.server) === 3 ? 'cinesrc-compatible' : '';
+  vipProviderMessageCount = 0;
+  vipProviderLastEvent = '';
   $('player-wrap')?.classList.toggle('external-provider', isExternalProvider());
   const providerSelect = $('own-provider');
   if (providerSelect) providerSelect.value = String(state.server);
@@ -1728,11 +1751,17 @@ function loadPlayer() {
     settled = true;
     updateServerStatus(serverId, 'online');
     if (isExternalProvider()) {
-      providerReady = true;
+      // The iframe load event only confirms that the embed document loaded.
+      // It does not prove that Hailmi can control the media inside it.
+      providerReady = Number(state?.server) !== 7;
       clearTimeout(providerReadyFallbackTimer);
       loader.classList.add('hide');
       loader.setAttribute('aria-hidden', 'true');
       updateOwnControls(true);
+      if (Number(state?.server) === 7) {
+        showOwnControls();
+        toast('Hailmi test: verific dacă VipStreamMovies expune evenimente de control.');
+      }
       return;
     }
     // Some WebViews receive the provider's ready postMessage late. Show the
@@ -2035,17 +2064,33 @@ function normalizePlayerPayload(message) {
 }
 
 window.addEventListener('message', event => {
-  const allowedOrigin = event.origin === 'https://cinesrc.st' || event.origin.endsWith('.cinesrc.st')
-    || event.origin === 'https://vipstreammovies.com' || event.origin === 'https://nextgencloudfabric.com';
-  if (!allowedOrigin) return;
-  // Only the active Cinesrc iframe may drive player state.  The page can also
-  // contain a trailer or recommendation iframe; accepting their generic
-  // `play`/`pause` messages can desynchronise our controls and subtitles.
+  const isCinesrcOrigin = event.origin === 'https://cinesrc.st' || event.origin.endsWith('.cinesrc.st');
+  const isVipOrigin = event.origin === 'https://vipstreammovies.com' || event.origin.endsWith('.vipstreammovies.com');
+  const isKnownNestedProviderOrigin = event.origin === 'https://nextgencloudfabric.com' || event.origin.endsWith('.nextgencloudfabric.com');
+  if (!isCinesrcOrigin && !isVipOrigin && !isKnownNestedProviderOrigin) return;
   const playerFrame = $('player');
-  if (!playerFrame || event.source !== playerFrame.contentWindow) return;
+  if (!playerFrame) return;
+  // Cinesrc messages must come from the exact active iframe. VipStreamMovies
+  // may forward player events from its own nested media frame; accept those
+  // only while Hailmi is explicitly playing server 7.
+  const isDirectPlayerMessage = event.source === playerFrame.contentWindow;
+  const isActiveVipMessage = Number(state?.server) === 7 && (isVipOrigin || isKnownNestedProviderOrigin);
+  if (!isDirectPlayerMessage && !isActiveVipMessage) return;
   const message = event.data || {};
   const payload = normalizePlayerPayload(message);
   const eventType = String(message.type || message.event || payload.event || '').toLowerCase();
+  if (Number(state?.server) === 7) {
+    vipProviderMessageCount += 1;
+    vipProviderLastEvent = eventType || 'message';
+    // Reuse the proven CineSRC command bridge only if VipStreamMovies itself
+    // emits its namespaced event protocol. Generic events are observed for
+    // diagnostics but are not treated as proof that commands are supported.
+    if (isVipOrigin && eventType.startsWith('cinesrc:')) {
+      providerCommandOrigin = event.origin;
+      providerCommandProtocol = 'cinesrc-compatible';
+      updateOwnControls(true);
+    }
+  }
   if (eventType === 'cinesrc:response' || eventType === 'response') {
     const command = String(message.command || payload.command || '');
     const result = message.result ?? payload.result;
@@ -2125,14 +2170,20 @@ window.addEventListener('message', event => {
         ownCommand('setMuted', [false]);
         ownMuted = false;
       }
-      requestProviderPlay(playerLoadToken);
+      if (getProviderCommandOrigin()) requestProviderPlay(playerLoadToken);
+      else {
+        playbackIntent = false;
+        ownPaused = true;
+        toast('VipStreamMovies a încărcat playerul, dar nu a confirmat încă comenzile Hailmi.');
+      }
     }
     updateOwnControls();
     showOwnControls();
     scheduleAutomaticSubtitleLoad(playerLoadToken);
   } else if (eventType === 'cinesrc:play' || eventType === 'play') {
     if (!providerReady) return;
-    if (!playbackIntent) {
+    const observingUncontrolledVipPlayback = Number(state?.server) === 7 && !getProviderCommandOrigin();
+    if (!playbackIntent && !observingUncontrolledVipPlayback) {
       // Ignore provider-side autoplay/ad-restore races. The only accepted
       // start is one preceded by our explicit Play/OK command.
       ownPaused = true;
