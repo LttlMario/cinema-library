@@ -3485,6 +3485,24 @@ $('clear-filters').addEventListener('click', () => {
     }, { passive: true }));
 })();
 
+// A page can be kept alive in the back-forward cache after navigation.
+// Always tear down the embedded Rioma document when the catalog is hidden or
+// being left; hiding the overlay alone does not stop cross-origin audio.
+function stopRiomaOverlayPlayback() {
+  const overlay = $('rioma-overlay');
+  const frame = $('rioma-overlay-frame');
+  if (frame && frame.getAttribute('src') && frame.getAttribute('src') !== 'about:blank') {
+    frame.onload = null;
+    frame.src = 'about:blank';
+  }
+  if (overlay) {
+    overlay.hidden = true;
+    overlay.classList.remove('open');
+  }
+  $('rioma-overlay-cursor')?.classList.remove('visible');
+  document.documentElement.classList.remove('player-open');
+}
+
 function cleanupHomeRuntime() {
   homeWorkController?.abort();
   searchAbortController?.abort();
@@ -3497,8 +3515,17 @@ function cleanupHomeRuntime() {
   searchTimer = null;
   modalTrailerTimer = null;
 }
-window.addEventListener('pagehide', event => { if (!event.persisted) cleanupHomeRuntime(); });
-window.addEventListener('beforeunload', cleanupHomeRuntime);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') stopRiomaOverlayPlayback();
+});
+window.addEventListener('pagehide', () => {
+  stopRiomaOverlayPlayback();
+  cleanupHomeRuntime();
+});
+window.addEventListener('beforeunload', () => {
+  stopRiomaOverlayPlayback();
+  cleanupHomeRuntime();
+});
 </script>
 
 <!-- Cloudflare Web Analytics -->
