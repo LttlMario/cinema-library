@@ -1088,13 +1088,7 @@
           <option value="5">ScreenScape — player extern</option>
           <option value="6">2Embed — player extern</option>
           <option value="7">VipStreamMovies</option>
-        </select>
-      </div>
-      <div class="modal-provider-wrap modal-vip-variant-wrap" id="modal-vip-variant-wrap" hidden>
-        <label for="modal-vip-variant">Variantă:</label>
-        <select id="modal-vip-variant" class="modal-provider-select" aria-label="Alege varianta VipStreamMovies">
-          <option value="7">Player original VipStreamMovies</option>
-          <option value="8">Hailmi — test</option>
+          <option value="8">Hailmi — EmbedHeaven</option>
         </select>
       </div>
       <div class="modal-actions">
@@ -2294,10 +2288,7 @@ async function openModal(item) {
   currentModalItem = { ...item, media_type: type };
   rememberTitle(currentModalItem);
   const preferredProvider = Number(localStorage.getItem(MODAL_PROVIDER_KEY) || 3);
-  const preferredIsVip = preferredProvider === 7 || preferredProvider === 8;
-  if ($('modal-provider')) $('modal-provider').value = preferredIsVip ? '7' : ([3, 4, 5, 6].includes(preferredProvider) ? String(preferredProvider) : '3');
-  if ($('modal-vip-variant')) $('modal-vip-variant').value = preferredProvider === 8 ? '8' : '7';
-  if ($('modal-vip-variant-wrap')) $('modal-vip-variant-wrap').hidden = !preferredIsVip;
+  if ($('modal-provider')) $('modal-provider').value = [3, 4, 5, 6, 7, 8].includes(preferredProvider) ? String(preferredProvider) : '3';
   resetModalTrailer();
 
   const bg = backdrop(item.backdrop_path) || poster(item.poster_path, 'w780');
@@ -2585,18 +2576,7 @@ document.addEventListener('keydown', event => {
 
 document.getElementById('modal-provider')?.addEventListener('change', event => {
   const value = Number(event.target.value);
-  const vipSelected = value === 7;
-  if ($('modal-vip-variant-wrap')) $('modal-vip-variant-wrap').hidden = !vipSelected;
-  if (vipSelected) {
-    const variant = Number($('modal-vip-variant')?.value || 7);
-    localStorage.setItem(MODAL_PROVIDER_KEY, String(variant));
-  } else if ([3, 4, 5, 6].includes(value)) {
-    localStorage.setItem(MODAL_PROVIDER_KEY, String(value));
-  }
-});
-$('modal-vip-variant')?.addEventListener('change', event => {
-  const variant = Number(event.target.value);
-  if (variant === 7 || variant === 8) localStorage.setItem(MODAL_PROVIDER_KEY, String(variant));
+  if ([3, 4, 5, 6, 7, 8].includes(value)) localStorage.setItem(MODAL_PROVIDER_KEY, String(value));
 });
 
 $('season-select')?.addEventListener('change', () => window.setTimeout(updateModalNextEpisodeButton, 0));
@@ -2613,10 +2593,7 @@ $('modal-next-episode-btn')?.addEventListener('click', () => {
 
 $('modal-watch-btn').addEventListener('click', () => {
   if (!currentModalItem) return;
-  const baseProvider = Number($('modal-provider')?.value || 3);
-  const selectedProvider = baseProvider === 7
-    ? Number($('modal-vip-variant')?.value || 7)
-    : baseProvider;
+  const selectedProvider = Number($('modal-provider')?.value || 3);
   if ([3, 4, 5, 6, 7, 8].includes(selectedProvider)) localStorage.setItem(MODAL_PROVIDER_KEY, String(selectedProvider));
   const openServerPicker = openServerPickerNext;
   openServerPickerNext = false;
