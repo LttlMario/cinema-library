@@ -1279,7 +1279,7 @@ function updateSubtitleDisplay(currentTime = ownCurrentTime) {
   // Providers may send timeupdate much faster than the subtitle cadence.
   // Avoid repeating the same textContent/layout work on every message while
   // keeping a fresh render at least every 80ms for accurate cue changes.
-  if (subtitleRenderedTime >= 0 && Math.abs(time - subtitleRenderedTime) < 0.08) return;
+  if (subtitleRenderedTime >= 0 && Math.abs(time - subtitleRenderedTime) < 0.025) return;
   subtitleRenderedTime = time;
   const adjusted = time + subtitleOffset;
   if (adjusted < subtitleLastTime) subtitleCursor = 0;
@@ -1340,7 +1340,7 @@ function startSubtitleDisplayLoop() {
   subtitleLastTime = -1;
   subtitleRenderedTime = -1;
   updateSubtitleDisplay(ownCurrentTime);
-  subtitleDisplayTimer = window.setInterval(() => updateSubtitleDisplay(ownCurrentTime), 220);
+  subtitleDisplayTimer = window.setInterval(() => updateSubtitleDisplay(ownCurrentTime), 50);
 }
 function stopSubtitleFallbackClock() {
   if (subtitleFallbackTimer) { clearInterval(subtitleFallbackTimer); subtitleFallbackTimer = 0; }
