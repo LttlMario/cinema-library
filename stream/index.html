@@ -1915,10 +1915,13 @@ function applyResumeDecision() {
     clearPlaybackProgress();
   }
   if (Number(state?.server) === 3 && resumeDecision === 'continue' && target > 15) {
-    // Recreate CineSRC with startAt so the saved offset is applied before
-    // playback begins, rather than racing a postMessage seek on startup.
-    loadPlayer();
-    return;
+    const loadedStartAt = Number(new URL($('player')?.src || location.href).searchParams.get('startAt')) || 0;
+    if (Math.abs(loadedStartAt - target) > 2) {
+      // Recreate CineSRC with startAt so the saved offset is applied before
+      // playback begins, rather than racing a postMessage seek on startup.
+      loadPlayer();
+      return;
+    }
   }
   ownCommand('seek', [target]);
   ownPaused = false;
