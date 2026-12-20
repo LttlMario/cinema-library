@@ -2182,7 +2182,8 @@ window.addEventListener('message', event => {
     scheduleAutomaticSubtitleLoad(playerLoadToken);
   } else if (eventType === 'cinesrc:play' || eventType === 'play') {
     if (!providerReady) return;
-    if (!playbackIntent) {
+    const observingUncontrolledVipPlayback = Number(state?.server) === 7 && !getProviderCommandOrigin();
+    if (!playbackIntent && !observingUncontrolledVipPlayback) {
       // Ignore provider-side autoplay/ad-restore races. The only accepted
       // start is one preceded by our explicit Play/OK command.
       ownPaused = true;
