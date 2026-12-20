@@ -783,6 +783,11 @@ const serverUrlResolvers = {
     url.searchParams.set('autoplayNextEpisode', '0');
     // Enable EmbedHeaven's native Skip Intro control in its own player chrome.
     url.searchParams.set('skipIntro', '1');
+    // The viewer chooses resume before this iframe is created. Pass the saved
+    // position into EmbedHeaven itself; parent-page seek messages are not supported.
+    if (resumeDecision === 'continue' && Number(state?.resumeAt) > 15) {
+      url.searchParams.set('startAt', String(Math.floor(Number(state.resumeAt))));
+    }
     return url.toString();
   }
 };
@@ -2139,6 +2144,7 @@ window.addEventListener('message', event => {
     const duration = Number(payload.duration);
     if (Number.isFinite(current) && current >= 0) {
       ownCurrentTime = current;
+      state.resumeAt = current;
       providerClockTime = current;
       providerClockAt = performance.now();
       providerTimeSignals += 1;
