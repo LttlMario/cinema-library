@@ -3,7 +3,7 @@ const APP_SHELL = [
   './index.html',
   './player.html',
   './css/netflix-style.css',
-  './css/cinema-library-theme.css',
+  './css/cinema-library-theme.css?v=20261222-1',
   './about.html',
   './download.html',
   './js/homepage.js',
