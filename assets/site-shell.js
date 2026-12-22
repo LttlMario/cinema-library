@@ -1,13 +1,4 @@
 (function () {
-  // Load the shared premium visual layer on every web surface, including
-  // secondary routes. It is presentation-only and leaves player logic intact.
-  if (!document.querySelector('link[data-cinema-premium]')) {
-    const premium = document.createElement('link');
-    premium.rel = 'stylesheet';
-    premium.href = new URL('cinematic-premium.css?v=20261222-1', document.currentScript.src).href;
-    premium.dataset.cinemaPremium = 'true';
-    document.head.appendChild(premium);
-  }
   const tvMode = new URLSearchParams(location.search).get('tv') === '1';
   if (tvMode) {
     document.documentElement.classList.add('tv-mode');
@@ -163,11 +154,19 @@
     series: [['Toate serialele', 'catalog.html?type=tv'], ['Seriale recente', 'catalog.html?type=tv&sort=latest'], ['Cele mai apreciate', 'catalog.html?type=tv&sort=top']],
     top: [['Top filme', 'catalog.html?mode=top&type=movie'], ['Top seriale', 'catalog.html?mode=top&type=tv']]
   };
-  const nav = [['Home', 'index.html', 'home'], ['Movies', '', 'movies'], ['TV Shows', 'tv/index.html', 'tv'], ['Live', 'live.html', 'live']];
+  const nav = [['Acasă', 'index.html', 'home'], ['Filme', '', 'movies'], ['Seriale', '', 'series'], ['Genuri', 'genres.html', 'genres'], ['Live', 'live.html', 'live'], ['Vezi împreună', 'watch-together.html', 'together'], ['Aplicație TV', 'tv/index.html', 'tv']];
   document.documentElement.classList.add('cinema-shell-page');
   document.body.classList.add('cinema-shell-page');
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = appUrl('assets/site-shell.css?v=20261027-live1'); document.head.append(css);
   const parityCss = document.createElement('link'); parityCss.rel = 'stylesheet'; parityCss.href = appUrl('assets/nav-parity.css?v=20261025-focus21'); document.head.append(parityCss);
+  // Load last so the shared visual system consistently overrides legacy page skins.
+  if (!document.querySelector('link[data-cinema-premium]')) {
+    const premium = document.createElement('link');
+    premium.rel = 'stylesheet';
+    premium.href = appUrl('assets/cinematic-premium.css?v=20261222-2');
+    premium.dataset.cinemaPremium = 'true';
+    document.head.appendChild(premium);
+  }
   const main = document.querySelector('body>main');
   document.querySelectorAll('body>header,body>.top,body>footer').forEach((node) => node.remove());
   const navHtml = nav.map(([label, href, key]) => menus[key]
@@ -176,7 +175,7 @@
   const header = document.createElement('header');
   header.className = 'cinema-shell-header';
   header.id = 'header';
-  header.innerHTML = `<div class="logo" id="logo">Cinema Library</div><button class="home-mobile-menu mobile-nav-toggle" id="home-mobile-menu" type="button" aria-expanded="false" aria-controls="home-nav" aria-label="Deschide meniul">☰</button><nav class="nav-links" id="home-nav" aria-label="Main navigation">${navHtml}<button class="library-nav-btn${active === 'favorites' ? ' active' : ''}" id="favorites-nav" type="button" title="Open watchlist" aria-current="${active === 'favorites' ? 'page' : 'false'}">▣<span>Watchlist</span></button><div class="search-wrap" id="search-wrap"><button class="search-toggle" id="search-toggle" type="button" aria-label="Search" aria-expanded="false">⌕<span>Search</span></button><input id="search" type="text" placeholder="Search movies and series…" autocomplete="off"><button id="search-clear" type="button" aria-label="Clear">✕</button></div></nav>`;
+  header.innerHTML = `<div class="logo" id="logo">Cinema Library</div><button class="home-mobile-menu mobile-nav-toggle" id="home-mobile-menu" type="button" aria-expanded="false" aria-controls="home-nav" aria-label="Deschide meniul">☰</button><nav class="nav-links" id="home-nav" aria-label="Navigare principală">${navHtml}<button class="library-nav-btn${active === 'favorites' ? ' active' : ''}" id="favorites-nav" type="button" title="Deschide lista mea" aria-label="Lista mea" aria-current="${active === 'favorites' ? 'page' : 'false'}">▣<span>Watchlist</span></button><div class="search-wrap" id="search-wrap"><button class="search-toggle" id="search-toggle" type="button" aria-label="Caută filme și seriale" aria-expanded="false">⌕<span>Search</span></button><input id="search" type="text" placeholder="Caută filme și seriale…" autocomplete="off"><button id="search-clear" type="button" aria-label="Clear">✕</button></div></nav>`;
   document.body.prepend(header);
   if (!isHome && main && !document.querySelector('.shell-hero')) {
     const hero = document.createElement('section'); hero.className = 'shell-hero'; hero.setAttribute('aria-label', 'Titluri populare');
