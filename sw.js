@@ -1,9 +1,9 @@
-const CACHE = 'cinema-library-shell-v45-network-first-20261027';
+const CACHE = 'cinema-library-shell-v46-unified-20261222';
 const SHELL_ASSET_TIMEOUT = 8000;
 const SHELL = [
   './', './index.html', './catalog.html', './genres.html', './live.html', './stream/index.html',
   './404.html', './contribute.html', './nextgen-test.html', './manifest.webmanifest',
-  './assets/site-shell.css', './assets/site-shell.js', './assets/home-nav-fix.js', './assets/nav-parity.css', './assets/icons/cinema-library-favicon.png'
+  './assets/site-shell.css', './assets/site-shell.js', './assets/home-nav-fix.js', './assets/nav-parity.css', './assets/cinematic-premium.css', './assets/icons/cinema-library-favicon.png'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => Promise.all(SHELL.map(asset => {
@@ -30,7 +30,7 @@ self.addEventListener('fetch', event => {
   const isShell = url.pathname === '/' || [
     '/index.html', '/catalog.html', '/genres.html', '/live.html', '/stream/index.html',
     '/404.html', '/contribute.html', '/nextgen-test.html', '/manifest.webmanifest',
-    '/assets/site-shell.css', '/assets/site-shell.js', '/assets/home-nav-fix.js', '/assets/nav-parity.css'
+    '/assets/site-shell.css', '/assets/site-shell.js', '/assets/home-nav-fix.js', '/assets/nav-parity.css', '/assets/cinematic-premium.css'
   ].includes(url.pathname);
   if (isShell) {
     // Player URLs contain the selected title, episode, server and subtitle.
