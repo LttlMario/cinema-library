@@ -1,8 +1,8 @@
-const CACHE_NAME = 'streamflix-shell-v4';
+const CACHE_NAME = 'cinema-library-live-tv-shell-v5';
 const APP_SHELL = [
   './index.html',
   './player.html',
-  './css/netflix-style.css',
+  './css/netflix-style.css',\n  './css/cinema-library-theme.css',\n  './about.html',\n  './download.html',
   './js/homepage.js',
   './js/netflix-player.js',
   './js/pwa-register.js',
