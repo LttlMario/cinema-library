@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cinema-library-live-tv-shell-v5';
+const CACHE_NAME = 'cinema-library-live-tv-shell-v6';
 const APP_SHELL = [
   './index.html',
   './player.html',
