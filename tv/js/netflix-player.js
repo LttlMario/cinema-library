@@ -960,7 +960,7 @@ class NetflixIPTVPlayer {
         const playbackUrl = usingRelay ? this.buildRelayUrl(streamUrl) : streamUrl;
 
         if (usingRelay) {
-            console.log('Using StreamFlix relay for playback');
+            console.log('Using Cinema Library relay for playback');
         }
         
         const video = this.videoPlayer;
@@ -1816,7 +1816,7 @@ class NetflixIPTVPlayer {
 }
 
 // Function to safely initialize player
-function initializeStreamFlixPlayer() {
+function initializeCinema LibraryPlayer() {
     console.log('🔍 Checking if player should be initialized...');
     
     // Multiple checks to ensure we're on the right page
@@ -1830,10 +1830,10 @@ function initializeStreamFlixPlayer() {
     
     // Only initialize if we're definitely on the player page
     if (videoPlayer && (playerPage || playerContainer)) {
-        console.log('🎬 StreamFlix Player Initializing...');
+        console.log('🎬 Cinema Library Player Initializing...');
         try {
             window.netflixPlayer = new NetflixIPTVPlayer();
-            console.log('✅ StreamFlix Player Ready!');
+            console.log('✅ Cinema Library Player Ready!');
             return true;
         } catch (error) {
             console.error('❌ Player initialization failed:', error);
@@ -1848,5 +1848,5 @@ function initializeStreamFlixPlayer() {
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     console.log('📄 DOM Content Loaded');
-    initializeStreamFlixPlayer();
+    initializeCinema LibraryPlayer();
 });
