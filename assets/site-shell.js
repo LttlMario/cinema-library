@@ -4,7 +4,7 @@
   if (!document.querySelector('link[data-cinema-premium]')) {
     const premium = document.createElement('link');
     premium.rel = 'stylesheet';
-    premium.href = new URL('assets/cinematic-premium.css?v=20261222-1', location.href).href;
+    premium.href = new URL('cinematic-premium.css?v=20261222-1', document.currentScript.src).href;
     premium.dataset.cinemaPremium = 'true';
     document.head.appendChild(premium);
   }
