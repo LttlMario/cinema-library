@@ -545,7 +545,7 @@ class NetflixIPTVPlayer {
 
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('🎬 StreamFlix Player Initializing...');
+    console.log('🎬 Cinema Library Player Initializing...');
     window.netflixPlayer = new NetflixIPTVPlayer();
-    console.log('✅ StreamFlix Player Ready!');
+    console.log('✅ Cinema Library Player Ready!');
 });
