@@ -1816,7 +1816,7 @@ class NetflixIPTVPlayer {
 }
 
 // Function to safely initialize player
-function initializeCinema LibraryPlayer() {
+function initializeStreamFlixPlayer() {
     console.log('🔍 Checking if player should be initialized...');
     
     // Multiple checks to ensure we're on the right page
@@ -1848,5 +1848,5 @@ function initializeCinema LibraryPlayer() {
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     console.log('📄 DOM Content Loaded');
-    initializeCinema LibraryPlayer();
+    initializeStreamFlixPlayer();
 });
