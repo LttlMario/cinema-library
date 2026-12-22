@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>StreamFlix - Premium IPTV Experience</title>
+    <title>Cinema Library - Televiziune live</title>
     <link rel="stylesheet" href="css/netflix-style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#e50914">
     <meta name="streamflix-relay-base" content="https://streamflix-relay.chrizmonsaji.workers.dev">
-</head>
+  <link rel="stylesheet" href="css/cinema-library-theme.css?v=20261222-1">\n</head>
 <body class="homepage">
     <!-- Netflix-Style Splash Screen -->
     <div id="splash-screen" class="splash-screen">
@@ -22,7 +22,7 @@
             <div class="splash-logo">
                 <h1 class="splash-title">
                     <i class="fas fa-play-circle"></i>
-                    <span class="logo-text">StreamFlix</span>
+                    <span class="logo-text">Cinema Library</span>
                 </h1>
             </div>
             <div class="splash-loader">
@@ -31,19 +31,19 @@
         </div>
     </div>
 
-    <!-- Main Homepage Content -->
+    <!-- Main Acasăpage Content -->
     <div class="homepage-container">
         <header class="netflix-nav homepage-nav">
             <div class="nav-left">
-                <button id="home-menu-toggle" class="nav-icon-btn" aria-label="Open menu">
+                <button id="home-menu-toggle" class="nav-icon-btn" aria-label="Deschide meniul">
                     <i class="fas fa-bars"></i>
                 </button>
-                <h1 class="brand-logo"><i class="fas fa-play-circle"></i> StreamFlix</h1>
+                <h1 class="brand-logo"><a href="../index.html" aria-label="Cinema Library — Acasă"><i class="fas fa-play-circle"></i> Cinema Library</a></h1>
                 <nav class="nav-links">
-                    <a href="#" class="active">Home</a>
-                    <a href="#popular-channels">TV Shows</a>
+                    <a href="../index.html">Catalog filme</a>
+                    <a href="#popular-channels">Canale TV</a>
                     <a href="#all-channels">Live</a>
-                    <a href="./download.html" data-web-only>Downloads</a>
+                    <a href="./download.html" data-web-only>Descărcări</a>\n                    <a href="../index.html">Cinema Library</a>
                 </nav>
             </div>
             <div class="nav-right">
@@ -64,17 +64,17 @@
         <div id="home-sidebar-overlay" class="home-sidebar-overlay"></div>
         <aside id="home-sidebar" class="home-sidebar">
             <div class="home-sidebar-header">
-                <h2><i class="fas fa-play-circle"></i> StreamFlix</h2>
-                <button id="home-sidebar-close" class="home-sidebar-close" aria-label="Close menu">
+                <h2><i class="fas fa-play-circle"></i> Cinema Library</h2>
+                <button id="home-sidebar-close" class="home-sidebar-close" aria-label="Închide meniul">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
             <nav class="home-sidebar-nav">
-                <a href="./index.html"><i class="fas fa-house"></i> Home</a>
+                <a href="./index.html"><i class="fas fa-house"></i> Acasă</a>\n                <a href="../index.html"><i class="fas fa-film"></i> Catalog Cinema Library</a>
                 <a href="./player.html"><i class="fas fa-tv"></i> Player</a>
                 <a href="#" id="pwa-install-btn" style="display: none;"><i class="fas fa-mobile-alt"></i> Install App</a>
-                <a href="./download.html" data-web-only><i class="fas fa-download"></i> Downloads</a>
-                <a href="./about.html"><i class="fas fa-info-circle"></i> About</a>
+                <a href="./download.html" data-web-only><i class="fas fa-download"></i> Descărcări</a>
+                <a href="./about.html"><i class="fas fa-info-circle"></i> Despre</a>
                 <a href="https://github.com/chriz-3656/streamflix/releases/tag/v2.3.0" target="_blank" rel="noopener noreferrer" data-web-only>
                     <i class="fab fa-github"></i> Release v2.3.0
                 </a>
@@ -214,7 +214,7 @@
     <footer class="main-footer">
         <div class="footer-content">
             <div class="brand-info">
-                <h3>StreamFlix</h3>
+                <h3>Cinema Library</h3>
                 <p>Netflix-style IPTV web player for live channel streaming.</p>
                 <p>Released: 2026</p>
             </div>
@@ -223,7 +223,7 @@
                 <p>Email: <a href="mailto:chrizmonsaji@proton.me">chrizmonsaji@proton.me</a></p>
                 <p>Instagram: <a href="https://instagram.com/chriz__3656" target="_blank" rel="noopener noreferrer">@chriz__3656</a></p>
                 <p>Discord: <span class="footer-handle">chriz3656</span></p>
-                <p>© 2026 StreamFlix</p>
+                <p>© 2026 Cinema Library</p>
             </div>
         </div>
     </footer>
