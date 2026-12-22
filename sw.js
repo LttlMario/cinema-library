@@ -1,4 +1,4 @@
-const CACHE = 'cinema-library-shell-v46-unified-20261222';
+const CACHE = 'cinema-library-shell-v47-unified-20261222';
 const SHELL_ASSET_TIMEOUT = 8000;
 const SHELL = [
   './', './index.html', './catalog.html', './genres.html', './live.html', './stream/index.html',

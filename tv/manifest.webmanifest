@@ -1,13 +1,13 @@
 {
-  "name": "StreamFlix - Premium IPTV Player",
-  "short_name": "StreamFlix",
-  "description": "Netflix-style IPTV web player with live streaming and channel browsing.",
+  "name": "Cinema Library — TV Live",
+  "short_name": "Cinema Library",
+  "description": "Player TV pentru canale live, cu navigare și redare adaptivă.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#141414",
-  "theme_color": "#e50914",
+  "background_color": "#090c12",
+  "theme_color": "#f04452",
   "icons": [
     {
       "src": "assets/favicon-16x16.png",
