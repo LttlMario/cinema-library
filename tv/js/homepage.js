@@ -1,4 +1,4 @@
-class Cinema LibraryHomepage {
+class StreamFlixHomepage {
     constructor() {
         this.appMode = this.detectAppMode();
         this.isDesktopApp = this.appMode === 'desktop';
@@ -678,7 +678,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Make sure no conflicting player initialization occurs
     if (typeof window.netflixPlayer === 'undefined') {
-        window.homepage = new Cinema LibraryHomepage();
+        window.homepage = new StreamFlixHomepage();
         console.log('✅ Cinema Library Homepage Ready!');
         console.log('🔧 Homepage object available:', typeof window.homepage);
         console.log('🔧 PlayChannel method:', typeof window.homepage.playChannel);
