@@ -1,4 +1,13 @@
 (function () {
+  // Load the shared premium visual layer on every web surface, including
+  // secondary routes. It is presentation-only and leaves player logic intact.
+  if (!document.querySelector('link[data-cinema-premium]')) {
+    const premium = document.createElement('link');
+    premium.rel = 'stylesheet';
+    premium.href = new URL('assets/cinematic-premium.css?v=20261222-1', location.href).href;
+    premium.dataset.cinemaPremium = 'true';
+    document.head.appendChild(premium);
+  }
   const tvMode = new URLSearchParams(location.search).get('tv') === '1';
   if (tvMode) {
     document.documentElement.classList.add('tv-mode');
