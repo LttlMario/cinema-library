@@ -125,3 +125,106 @@ body:has(>main:not(.catalog-wrap))>main{max-width:1120px}
   .catalog-card p{padding:.65rem!important;font-size:.88rem}
   .shell-hero{height:260px!important}
 }
+
+
+/* Unified shell: the same navigation, page rhythm and controls everywhere */
+.cinema-shell-header{height:72px!important;gap:clamp(.65rem,1.5vw,1.5rem)!important;padding-inline:clamp(1rem,3vw,2.8rem)!important}
+.cinema-shell-header .logo{display:inline-flex;align-items:center;flex:0 0 auto;font-size:1.42rem!important;color:var(--cl-text)!important;text-shadow:none!important;text-decoration:none!important}
+.cinema-shell-header .logo::first-letter{color:var(--cl-accent)}
+.cinema-shell-header .nav-links{gap:clamp(.45rem,1vw,1.05rem)!important;min-width:0}
+.cinema-shell-header .nav-link,.cinema-shell-header .library-nav-btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:.48rem .68rem!important;
+  color:rgba(245,247,251,.76)!important;font-size:.82rem!important;font-weight:700!important;
+  white-space:nowrap;border-radius:999px!important;border:1px solid transparent!important;
+}
+.cinema-shell-header .nav-link.active,.cinema-shell-header .library-nav-btn.active{
+  color:#fff!important;background:rgba(240,68,82,.16)!important;border-color:rgba(240,68,82,.32)!important;
+}
+.cinema-shell-header .nav-link.active:after{display:none!important}
+.cinema-shell-header .nav-link:hover,.cinema-shell-header .library-nav-btn:hover{
+  color:#fff!important;background:rgba(255,255,255,.07)!important;
+}
+.cinema-shell-header .nav-submenu{top:calc(100% + 10px)!important;background:#141923!important;border-color:var(--cl-line)!important}
+.cinema-shell-header .nav-submenu a{padding:.68rem .78rem!important;border-radius:10px!important;font-size:.86rem!important}
+.cinema-shell-header .search-wrap{margin-left:.15rem}
+.cinema-shell-header .search-wrap input{
+  width:clamp(150px,18vw,245px)!important;height:39px!important;padding-inline:1rem 2.5rem!important;
+  border-radius:999px!important;background:rgba(255,255,255,.055)!important;border-color:var(--cl-line)!important;
+}
+.cinema-shell-header .search-toggle{border-radius:999px!important}
+.cinema-shell-header .home-mobile-menu{border-radius:12px!important;background:rgba(255,255,255,.06)!important}
+.cinema-shell-page{--shell-bg:var(--cl-bg);--shell-elev:var(--cl-surface);--shell-card:var(--cl-panel);--shell-line:var(--cl-line);--shell-accent:var(--cl-accent);--shell-accent-h:var(--cl-accent-2);--shell-text:var(--cl-text);--shell-muted:var(--cl-muted)}
+html.cinema-shell-page,body.cinema-shell-page{background:var(--cl-bg)!important;color:var(--cl-text)!important}
+.cinema-shell-page>main{width:min(100%,1540px)!important;margin-inline:auto!important;padding:clamp(1.6rem,3.4vw,3.2rem) clamp(1rem,3vw,2.8rem)!important}
+.cinema-shell-page .shell-hero{height:clamp(220px,29vw,360px)!important;background:linear-gradient(115deg,#171b27,#11131b 58%,#29151d)!important}
+.cinema-shell-page .shell-hero-slide:after{background:linear-gradient(90deg,rgba(8,9,13,.9),rgba(8,9,13,.32) 58%,rgba(8,9,13,.65)),linear-gradient(0deg,var(--cl-bg),transparent 55%)!important}
+.cinema-shell-page .shell-hero-copy{left:clamp(1rem,5vw,4.5rem)!important;bottom:clamp(1.5rem,4vw,3rem)!important}
+.cinema-shell-page .shell-hero-copy h1{font-size:clamp(2rem,4.3vw,3.6rem)!important;max-width:18ch!important}
+.cinema-shell-page .shell-hero-copy small{color:var(--cl-accent-2)!important}
+.cinema-shell-page main h1,.cinema-shell-page main h2,.cinema-shell-page main h3{letter-spacing:-.035em}
+.cinema-shell-page main p{line-height:1.7}
+.cinema-shell-page main a:not(.download-cta):not(.genre-card){text-decoration-color:rgba(240,68,82,.4)}
+.cinema-shell-page main input,.cinema-shell-page main select,.cinema-shell-page main textarea{
+  min-height:44px;border:1px solid var(--cl-line)!important;border-radius:12px!important;
+  background:#111620!important;color:var(--cl-text)!important;padding:.7rem .9rem;
+}
+.cinema-shell-page main button,.cinema-shell-page main .download-cta{
+  min-height:42px;border-radius:12px!important;font-weight:750!important;
+}
+.cinema-shell-page main button:not(.secondary),.cinema-shell-page main .download-cta{
+  border-color:var(--cl-accent)!important;background:linear-gradient(135deg,#f04452,#d92f43)!important;color:white!important;
+}
+.cinema-shell-page main button.secondary{background:rgba(255,255,255,.06)!important;border-color:var(--cl-line)!important;color:var(--cl-text)!important}
+.cinema-shell-page .site-footer{margin-top:clamp(2rem,4vw,4rem)!important;background:linear-gradient(145deg,#111722,#090c12 76%)!important;border-top:1px solid var(--cl-line)!important}
+.cinema-shell-page .site-footer .footer-main{max-width:1540px!important;padding:clamp(1.7rem,3vw,3rem) clamp(1rem,3vw,2.8rem)!important}
+.cinema-shell-page .site-footer .footer-links{gap:clamp(.8rem,2vw,2rem)!important}
+.cinema-shell-page .site-footer h3{font-size:.9rem!important;letter-spacing:.01em}
+.cinema-shell-page .site-footer a:hover{color:var(--cl-accent-2)!important}
+.cinema-shell-page .site-footer .footer-bottom{background:#080a0f!important;border-top:1px solid rgba(255,255,255,.055)}
+/* Legacy page inline styles are normalized through these shared component hooks */
+#catalog-wrap,.catalog-wrap{color:var(--cl-text)!important}
+#catalog-head,.catalog-head,.head{margin-bottom:clamp(1.25rem,2.4vw,2rem)!important}
+#catalog-head h1,.head h1{font-size:clamp(2rem,4vw,3.25rem)!important}
+#catalog-toolbar,.catalog-toolbar{border:1px solid var(--cl-line)!important;border-radius:18px!important;background:rgba(17,21,30,.88)!important}
+#catalog-grid,.catalog-grid,.genre-grid{align-items:stretch}
+.catalog-card,.genre-card{border:1px solid var(--cl-line)!important}
+.catalog-card:hover,.genre-card:hover{border-color:rgba(240,68,82,.5)!important}
+#live-layout,.live-layout{gap:1.2rem}
+#screen,#guide,.screen,.guide{overflow:hidden}
+#download-content,.download-card-page,.panel,.hero,.rooms{
+  border-color:var(--cl-line)!important;border-radius:var(--cl-radius-lg)!important;
+  background:linear-gradient(145deg,rgba(22,27,38,.96),rgba(14,17,24,.98))!important;
+  box-shadow:0 18px 52px rgba(0,0,0,.24);
+}
+.cinema-shell-page .download-eyebrow,.cinema-shell-page .eyebrow{color:var(--cl-accent-2)!important}
+.cinema-shell-page .download-note{border-left-color:var(--cl-accent)!important;background:rgba(255,255,255,.045)!important}
+.cinema-shell-page .download-version{border-color:var(--cl-line)!important;background:rgba(255,255,255,.04)}
+@media(max-width:1100px){
+ .cinema-shell-header{gap:.7rem!important}
+ .cinema-shell-header .logo{font-size:1.22rem!important}
+ .cinema-shell-header .nav-links{gap:.3rem!important}
+ .cinema-shell-header .nav-link,.cinema-shell-header .library-nav-btn{padding:.42rem .5rem!important;font-size:.76rem!important}
+ .cinema-shell-header .search-wrap input{width:150px!important}
+}
+@media(max-width:860px){
+ .cinema-shell-header{height:66px!important}
+ .cinema-shell-header .home-mobile-menu{display:grid!important;order:3;margin-left:auto}
+ .cinema-shell-header .nav-links{top:66px!important;left:1rem!important;right:1rem!important;max-height:calc(100vh - 84px);overflow:auto;background:rgba(13,17,25,.98)!important;border:1px solid var(--cl-line)!important;border-radius:18px!important;padding:.75rem!important;box-shadow:var(--cl-shadow)!important}
+ .cinema-shell-header .nav-links.mobile-open{display:flex!important;align-items:stretch!important}
+ .cinema-shell-header .nav-link,.cinema-shell-header .library-nav-btn{justify-content:flex-start!important;width:100%;min-height:44px!important;padding:.7rem .9rem!important;font-size:.9rem!important}
+ .cinema-shell-header .nav-dropdown{width:100%}
+ .cinema-shell-header .nav-submenu{position:static!important;transform:none!important;margin:.2rem 0 .5rem 1rem;box-shadow:none!important}
+ .cinema-shell-header .search-wrap{width:100%;margin:.3rem 0}
+ .cinema-shell-header .search-wrap input{width:100%!important}
+ .cinema-shell-page>main{padding-top:1.6rem!important}
+}
+@media(max-width:560px){
+ .cinema-shell-header{padding-inline:1rem!important}
+ .cinema-shell-header .logo{font-size:1.12rem!important}
+ .cinema-shell-header .contribute-btn{display:none!important}
+ .cinema-shell-page .shell-hero{height:250px!important}
+ .cinema-shell-page .shell-hero-copy h1{font-size:2rem!important}
+ .cinema-shell-page .site-footer .footer-main{grid-template-columns:1fr!important}
+ .cinema-shell-page .site-footer .footer-links{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .cinema-shell-page .site-footer .footer-bottom{flex-wrap:wrap;text-align:center}
+}
