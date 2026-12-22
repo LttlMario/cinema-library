@@ -147,6 +147,8 @@
     : page === 'catalog.html' && catalogType === 'tv' ? 'series'
     : page === 'index.html' && location.pathname.includes('/tv/') ? 'tv'
     : page === 'live.html' ? 'live'
+    : page === 'genres.html' ? 'genres'
+    : page === 'watch-together.html' ? 'together'
     : isHome && location.hash === '#favorites' ? 'favorites'
     : isHome ? 'home' : '';
   const menus = {
@@ -175,7 +177,7 @@
   const header = document.createElement('header');
   header.className = 'cinema-shell-header';
   header.id = 'header';
-  header.innerHTML = `<div class="logo" id="logo">Cinema Library</div><button class="home-mobile-menu mobile-nav-toggle" id="home-mobile-menu" type="button" aria-expanded="false" aria-controls="home-nav" aria-label="Deschide meniul">☰</button><nav class="nav-links" id="home-nav" aria-label="Navigare principală">${navHtml}<button class="library-nav-btn${active === 'favorites' ? ' active' : ''}" id="favorites-nav" type="button" title="Deschide lista mea" aria-label="Lista mea" aria-current="${active === 'favorites' ? 'page' : 'false'}">▣<span>Watchlist</span></button><div class="search-wrap" id="search-wrap"><button class="search-toggle" id="search-toggle" type="button" aria-label="Caută filme și seriale" aria-expanded="false">⌕<span>Search</span></button><input id="search" type="text" placeholder="Caută filme și seriale…" autocomplete="off"><button id="search-clear" type="button" aria-label="Clear">✕</button></div></nav>`;
+  header.innerHTML = `<a class="logo" id="logo" href="${appUrl('index.html')}" aria-label="Cinema Library — Acasă">Cinema Library</a><button class="home-mobile-menu mobile-nav-toggle" id="home-mobile-menu" type="button" aria-expanded="false" aria-controls="home-nav" aria-label="Deschide meniul">☰</button><nav class="nav-links" id="home-nav" aria-label="Navigare principală">${navHtml}<button class="library-nav-btn${active === 'favorites' ? ' active' : ''}" id="favorites-nav" type="button" title="Deschide lista mea" aria-label="Lista mea" aria-current="${active === 'favorites' ? 'page' : 'false'}">▣<span>Watchlist</span></button><div class="search-wrap" id="search-wrap"><button class="search-toggle" id="search-toggle" type="button" aria-label="Caută filme și seriale" aria-expanded="false">⌕<span>Search</span></button><input id="search" type="text" placeholder="Caută filme și seriale…" autocomplete="off"><button id="search-clear" type="button" aria-label="Clear">✕</button></div></nav>`;
   document.body.prepend(header);
   if (!isHome && main && !document.querySelector('.shell-hero')) {
     const hero = document.createElement('section'); hero.className = 'shell-hero'; hero.setAttribute('aria-label', 'Titluri populare');
