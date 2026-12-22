@@ -53,6 +53,18 @@
       ]
     },
     {
+      "name": "TV Live",
+      "short_name": "TV Live",
+      "url": "./tv/index.html",
+      "icons": [
+        {
+          "src": "./assets/icons/icon_128.png",
+          "sizes": "128x128",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Căutare",
       "short_name": "Căutare",
       "url": "./index.html?search=",
