@@ -2175,7 +2175,7 @@ window.addEventListener('message', event => {
   if (Number(state?.server) === 7 && isEmbedHeavenOrigin &&
       (eventType === 'embedheaven:progress' || payload.timestamp != null ||
        payload.progress != null || payload.currentTime != null)) {
-    const current = Number(payload.progress ?? payload.currentTime);
+    const current = Number(payload.currentTime ?? payload.timestamp ?? payload.progress);
     const duration = Number(payload.duration);
     if (Number.isFinite(current) && current >= 0) {
       ownCurrentTime = current;
