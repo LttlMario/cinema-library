@@ -220,7 +220,8 @@
     .player-wrap.embedheaven-mode .player-fullscreen-action,
     .player-wrap.embedheaven-mode .player-back-action,
     .player-wrap.embedheaven-mode .picture-overlay { display:none !important; }
-    .player-wrap.embedheaven-mode .subtitle-layer { display:flex !important; }
+    .player-wrap.embedheaven-mode .subtitle-layer:not([hidden]) { display:flex !important; }
+    .player-wrap.embedheaven-mode .subtitle-layer[hidden] { display:none !important; }
     .player-wrap.embedheaven-mode .subtitle-panel { display:block; }
     .player-wrap.embedheaven-mode .subtitle-panel[hidden] { display:none !important; }
     .hailmi-subtitle-toggle { display:none; }
@@ -1848,6 +1849,7 @@ function loadPlayer() {
       loader.classList.add('hide');
       loader.setAttribute('aria-hidden', 'true');
       if (Number(state?.server) !== 7) updateOwnControls(true);
+      else scheduleAutomaticSubtitleLoad(loadToken);
       return;
     }
     // Some WebViews receive the provider's ready postMessage late. Show the
