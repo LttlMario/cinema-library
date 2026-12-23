@@ -1937,7 +1937,7 @@ function scheduleAutomaticSubtitleLoad(loadToken) {
   subtitleAutoStartTimer = window.setTimeout(() => {
     subtitleAutoStartTimer = 0;
     if (loadToken === playerLoadToken) autoLoadRomanianSubtitle(loadToken);
-  }, 120);
+  }, 900);
 }
 
 function hasResumeAvailable() {
