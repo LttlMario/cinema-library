@@ -1564,21 +1564,16 @@ async function autoLoadRomanianSubtitle(loadToken) {
       return rankSubtitleCandidates(payload.data, language).filter(item => item.language === language);
     };
     subtitleResults = await requestLanguage('ro');
-    let chosenLanguage = 'ro';
-    if (!subtitleResults.length) {
-      if (status) status.textContent = 'Nu am găsit subtitrare română. Încercăm varianta în engleză…';
-      subtitleResults = await requestLanguage('en');
-      chosenLanguage = 'en';
-    }
+    const chosenLanguage = 'ro';
     selectedSubtitleFileId = subtitleResults[0]?.id || null;
-    if (!selectedSubtitleFileId) { if (status) status.textContent = 'Nu am găsit subtitrări în română sau engleză pentru acest titlu/episod.'; return; }
+    if (!selectedSubtitleFileId) { if (status) status.textContent = 'Nu am găsit subtitrare în română pentru acest titlu/episod. Nu vom încărca automat altă limbă.'; return; }
     const selectedCandidate = subtitleResults[0];
     // Cache by the exact selected upload ID. The previous title-only cache key
     // could silently reuse a different upload after the API ranking changed.
     cacheKey = `cinemalibrary_subtitle_${state.type}_${state.id}_${state.season || 1}_${state.episode || 1}_${chosenLanguage}_${selectedSubtitleFileId}`;
     try { cachedContent = localStorage.getItem(cacheKey) || ''; } catch {}
     if (cachedContent && !parseSubtitles(cachedContent).length) cachedContent = '';
-    if (status) status.textContent = `Potrivire ${chosenLanguage === 'ro' ? 'română' : 'engleză'}: ${selectedCandidate.score}/100 · ${selectedCandidate.release}.`;
+    if (status) status.textContent = `Potrivire în română: ${selectedCandidate.score}/100 · ${selectedCandidate.release}.`;
     const content = cachedContent || await (async () => {
       const contentResponse = await fetchSubtitle(subtitleApiUrl(`/api/subtitles/content?file_id=${encodeURIComponent(selectedSubtitleFileId)}`), controller);
       if (!contentResponse.ok) throw new Error('Subtitrarea nu a putut fi descărcată.');
@@ -1590,7 +1585,7 @@ async function autoLoadRomanianSubtitle(loadToken) {
     subtitleOffset = 0;
     try { localStorage.setItem(cacheKey, content); } catch {}
     startSubtitleDisplayLoop();
-    if (status) status.textContent = `Subtitrare ${chosenLanguage === 'ro' ? 'română' : 'engleză'} încărcată automat (${subtitleResults[0]?.score || 0}/100, ${subtitleCues.length} replici).`;
+    if (status) status.textContent = `Subtitrare în română încărcată automat (${subtitleResults[0]?.score || 0}/100, ${subtitleCues.length} replici).`;
   } catch (error) {
     if (error.name === 'AbortError') return;
     if (token === subtitleAutoToken && loadToken === playerLoadToken && $('subtitle-status')) $('subtitle-status').textContent = error.message || 'Româna este solicitată automat de sursa Rioma.';
@@ -2163,7 +2158,7 @@ window.addEventListener('message', event => {
   if (Number(state?.server) === 7 && isEmbedHeavenOrigin &&
       (eventType === 'embedheaven:progress' || payload.timestamp != null ||
        payload.progress != null || payload.currentTime != null)) {
-    const current = Number(payload.currentTime ?? payload.timestamp ?? payload.progress);
+    const current = Number(payload.progress ?? payload.currentTime);
     const duration = Number(payload.duration);
     if (Number.isFinite(current) && current >= 0) {
       ownCurrentTime = current;
