@@ -224,17 +224,6 @@
     .player-wrap.embedheaven-mode .subtitle-layer[hidden] { display:none !important; }
     .player-wrap.embedheaven-mode .subtitle-panel { display:block; }
     .player-wrap.embedheaven-mode .subtitle-panel[hidden] { display:none !important; }
-    .hailmi-subtitle-toggle { display:none; }
-    .player-wrap.embedheaven-mode .hailmi-subtitle-toggle {
-      display:grid; place-items:center; position:absolute; z-index:30; top:.85rem; left:.85rem;
-      min-width:42px; height:38px; padding:0 .7rem; border:1px solid rgba(255,255,255,.35);
-      border-radius:8px; background:rgba(10,10,14,.92); color:#fff; font:800 12px system-ui,sans-serif;
-      cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,.45);
-    }
-    .player-wrap.embedheaven-mode .hailmi-subtitle-toggle:hover,
-    .player-wrap.embedheaven-mode .hailmi-subtitle-toggle:focus-visible {
-      background:var(--accent); border-color:var(--accent-h); outline:2px solid var(--accent-h); outline-offset:2px;
-    }
     .player-wrap.embedheaven-mode .subtitle-layer { bottom:5.5rem; z-index:25; }
     .player-wrap.embedheaven-mode #player { pointer-events:auto; }
     .player-source-controls { position:absolute; top:.85rem; right:.85rem; z-index:14; display:flex; align-items:center; gap:.45rem; padding:.35rem; border:1px solid rgba(255,255,255,.2); border-radius:9px; background:rgba(10,10,14,.9); box-shadow:0 4px 16px rgba(0,0,0,.4); }
@@ -594,7 +583,6 @@
           <button id="own-server" type="button" aria-label="Alege serverul Cinesrc" title="Alege serverul Cinesrc">▣ Server</button>
         </div>
         <div class="subtitle-layer" id="subtitle-layer" hidden><span class="subtitle-text" id="subtitle-text"></span></div>
-        <button class="hailmi-subtitle-toggle" id="hailmi-subtitle-toggle" type="button" aria-label="Deschide setările subtitrărilor" title="Subtitrări">CC</button>
         <div class="custom-controls" id="custom-controls" aria-label="Controale Hailmi">
           <button id="own-play" type="button" aria-label="Redare">▶</button>
           <button id="own-restart" type="button" aria-label="Pornește de la început">↺</button>
