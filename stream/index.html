@@ -228,6 +228,10 @@
     .player-wrap.embedheaven-mode #player { pointer-events:auto; }
     .player-source-controls { position:absolute; top:.85rem; right:.85rem; z-index:14; display:flex; align-items:center; gap:.45rem; padding:.35rem; border:1px solid rgba(255,255,255,.2); border-radius:9px; background:rgba(10,10,14,.9); box-shadow:0 4px 16px rgba(0,0,0,.4); }
     .player-wrap.controls-idle .player-source-controls { opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-4px); }
+    /* Hide the native mouse pointer together with the player controls. */
+    .player-wrap.controls-idle,
+    .player-wrap.controls-idle * ,
+    .player-wrap.controls-idle #player { cursor:none !important; }
     .provider-select { min-width: 150px; max-width: 220px; }
     .player-source-controls select,.player-source-controls button { min-height:34px; padding:7px 9px; border:1px solid rgba(255,255,255,.22); border-radius:7px; background:rgba(20,20,26,.96); color:#fff; font:700 12px system-ui,sans-serif; cursor:pointer; }
     .player-source-controls select:focus-visible,.player-source-controls button:focus-visible { outline:3px solid var(--accent-h); outline-offset:2px; border-color:var(--accent); }
