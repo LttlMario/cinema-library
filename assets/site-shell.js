@@ -176,6 +176,13 @@
     uiV2.dataset.cinemaUiV2 = 'true';
     document.head.appendChild(uiV2);
   }
+  if (!document.querySelector('link[data-cinema-reference-redesign]')) {
+    const referenceCss = document.createElement('link');
+    referenceCss.rel = 'stylesheet';
+    referenceCss.href = appUrl('assets/reference-premium-redesign.css?v=20261225-1');
+    referenceCss.dataset.cinemaReferenceRedesign = 'true';
+    document.head.appendChild(referenceCss);
+  }
   const main = document.querySelector('body>main');
   document.querySelectorAll('body>header,body>.top,body>footer').forEach((node) => node.remove());
   const navHtml = nav.map(([label, href, key]) => menus[key]
@@ -186,6 +193,30 @@
   header.id = 'header';
   header.innerHTML = `<a class="logo" id="logo" href="${appUrl('index.html')}" aria-label="Cinema Library — Acasă">Cinema Library</a><button class="home-mobile-menu mobile-nav-toggle" id="home-mobile-menu" type="button" aria-expanded="false" aria-controls="home-nav" aria-label="Deschide meniul">☰</button><nav class="nav-links" id="home-nav" aria-label="Navigare principală">${navHtml}<button class="library-nav-btn${active === 'favorites' ? ' active' : ''}" id="favorites-nav" type="button" title="Deschide lista mea" aria-label="Lista mea" aria-current="${active === 'favorites' ? 'page' : 'false'}">▣<span>Lista mea</span></button><div class="search-wrap" id="search-wrap"><button class="search-toggle" id="search-toggle" type="button" aria-label="Caută filme și seriale" aria-expanded="false">⌕<span>Search</span></button><input id="search" type="text" placeholder="Caută filme și seriale…" autocomplete="off"><button id="search-clear" type="button" aria-label="Clear">✕</button></div></nav>`;
   document.body.prepend(header);
+  if (!document.getElementById('cinema-sidebar')) {
+    const sidebar = document.createElement('aside');
+    sidebar.id = 'cinema-sidebar';
+    sidebar.setAttribute('aria-label', 'Navigare principală');
+    sidebar.innerHTML = `<nav class="cinema-side-nav">
+      <a class="${active === 'home' ? 'side-active' : ''}" href="${appUrl('index.html')}"><span>⌂</span> Acasă</a>
+      <a href="${appUrl('catalog.html')}"><span>⌕</span> Explorează</a>
+      <a href="${appUrl('catalog.html?sort=latest')}"><span>♨</span> Tendințe</a>
+      <a href="${appUrl('catalog.html?mode=top')}"><span>☆</span> Top IMDb</a>
+      <a href="${appUrl('index.html#favorites')}"><span>▤</span> Lista mea</a>
+      <a href="${appUrl('index.html#continue')}"><span>◷</span> Continuă vizionarea</a>
+      <a href="${appUrl('live.html')}"><span>⇩</span> Live TV</a>
+    </nav><div class="side-divider"></div><div class="side-heading">Categorii</div>
+    <nav class="cinema-side-genres">
+      <a href="${appUrl('catalog.html?type=movie&genre=28')}">Acțiune</a><a href="${appUrl('catalog.html?type=movie&genre=12')}">Aventură</a>
+      <a href="${appUrl('catalog.html?type=movie&genre=35')}">Comedie</a><a href="${appUrl('catalog.html?type=movie&genre=80')}">Crimă</a>
+      <a href="${appUrl('catalog.html?type=movie&genre=18')}">Dramă</a><a href="${appUrl('catalog.html?type=movie&genre=14')}">Fantezie</a>
+      <a href="${appUrl('catalog.html?type=movie&genre=27')}">Horror</a><a href="${appUrl('catalog.html?type=movie&genre=9648')}">Mister</a>
+      <a href="${appUrl('catalog.html?type=movie&genre=10749')}">Romantic</a><a href="${appUrl('catalog.html?type=movie&genre=878')}">SF</a>
+      <a href="${appUrl('catalog.html?type=movie&genre=53')}">Thriller</a><a href="${appUrl('catalog.html?type=movie&genre=16')}">Animație</a>
+    </nav>`;
+    document.body.insertBefore(sidebar, header.nextSibling);
+  }
+  document.getElementById('favorites-side')?.addEventListener('click', () => { location.href = appUrl('index.html#favorites'); });
   if (!isHome && main && !document.querySelector('.shell-hero')) {
     const hero = document.createElement('section'); hero.className = 'shell-hero'; hero.setAttribute('aria-label', 'Titluri populare');
     hero.innerHTML = '<div class="shell-hero-copy"><small>Cinema Library</small><h1>Filme și seriale pentru tine</h1><p>Descoperă titluri populare și găsește rapid următoarea vizionare.</p></div>';
