@@ -1033,6 +1033,59 @@
       .logo { font-family: 'Bebas Neue', sans-serif; letter-spacing: .05em; }
       .btn, .modal-watch-btn, .modal-favorite-btn, .modal-later-btn, .modal-watched-btn, .modal-report-btn { border-radius: 6px; }
     }
+  
+    /* ───── CINEMA LIBRARY PREMIUM REDESIGN ───── */
+    :root { --accent:#ed1024; --accent-h:#ff2638; --gutter:clamp(1rem,2.7vw,2.8rem); }
+    header#header { height:74px; padding-left:30px; padding-right:30px; gap:clamp(1rem,2vw,2rem); background:rgba(7,7,10,.96); border-bottom:1px solid rgba(255,255,255,.09); backdrop-filter:blur(18px); }
+    .logo { color:#f8f8fa; font-size:1.34rem; letter-spacing:-.045em; text-shadow:none; display:flex; align-items:center; gap:.5rem; }
+    .logo::first-letter { color:var(--accent); }
+    .nav-links { gap:clamp(.8rem,1.6vw,1.6rem); }
+    .nav-link { color:#c5c5cc; font-weight:600; }
+    .nav-link.active { color:#fff; background:linear-gradient(135deg,#b90012,#ed1024); padding:.68rem 1rem; border-radius:12px; }
+    .nav-link.active::after { display:none; }
+    #cinema-sidebar { position:fixed; z-index:250; top:74px; bottom:0; left:0; width:230px; padding:22px 16px 28px 18px; overflow-y:auto; background:linear-gradient(180deg,#09090c,#10090c); border-right:1px solid rgba(255,255,255,.09); scrollbar-width:thin; scrollbar-color:#333 transparent; }
+    .cinema-side-nav,.cinema-side-genres { display:grid; gap:5px; }
+    .cinema-side-nav a,.cinema-side-nav button { min-height:42px; display:flex; align-items:center; gap:13px; padding:0 13px; border:0; border-radius:9px; background:transparent; color:#d0d0d5; font:600 .88rem 'Hanken Grotesk',sans-serif; text-align:left; cursor:pointer; transition:background .2s,color .2s; }
+    .cinema-side-nav a span,.cinema-side-nav button span { width:22px; color:#aeb0b8; font-size:1.15rem; text-align:center; }
+    .cinema-side-nav a:hover,.cinema-side-nav button:hover,.cinema-side-nav .side-active { color:#fff; background:linear-gradient(90deg,rgba(229,9,20,.9),rgba(229,9,20,.12)); }
+    .cinema-side-nav .side-active span { color:#fff; }
+    .side-divider { height:1px; background:rgba(255,255,255,.1); margin:17px 0 20px; }
+    .side-heading { margin:0 0 12px 10px; color:#f2f2f4; font-size:.88rem; font-weight:800; }
+    .cinema-side-genres a { padding:7px 11px; color:#c6c6cd; font-size:.84rem; border-radius:7px; }
+    .cinema-side-genres a:hover { color:#fff; background:rgba(255,255,255,.07); }
+    body { padding-top:74px; }
+    #hero { margin-left:230px; width:calc(100% - 230px); height:min(72vh,650px); min-height:470px; margin-bottom:-4vh; }
+    .hero-content { left:clamp(2rem,3vw,3.5rem); bottom:12vh; max-width:570px; }
+    .hero-bg::after { background:linear-gradient(90deg,rgba(7,7,10,.96) 0%,rgba(7,7,10,.62) 37%,rgba(7,7,10,.05) 78%),linear-gradient(0deg,var(--bg) 0%,transparent 48%); }
+    #main,#search-results-section { margin-left:230px; }
+    #rows-container { padding:0 clamp(1.2rem,2.7vw,2.8rem) 2rem; }
+    .row { margin-bottom:2rem; }
+    .row-title { font-size:1.35rem; font-weight:800; letter-spacing:-.025em; }
+    .row-title::before { content:''; display:inline-block; width:4px; height:19px; margin-right:11px; vertical-align:-2px; border-radius:5px; background:var(--accent); }
+    .card { border-radius:12px; overflow:hidden; }
+    .card-poster { border-radius:12px; }
+    .card:hover { transform:translateY(-5px); box-shadow:0 16px 35px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.12); }
+    .btn-primary { background:linear-gradient(135deg,#ff1c30,#c90016); color:#fff; box-shadow:0 6px 22px rgba(229,9,20,.28); }
+    .btn-primary:hover { background:#ff2638; color:#fff; }
+    #search { background:#1a1a20; }
+    @media (max-width:1100px) and (min-width:861px) {
+      #cinema-sidebar { width:195px; } #hero { margin-left:195px; width:calc(100% - 195px); }
+      #main,#search-results-section { margin-left:195px; } .nav-links { gap:.75rem; }
+      .logo { font-size:1.12rem; }
+    }
+    @media (max-width:860px) {
+      #cinema-sidebar { display:none; }
+      body { padding-top:64px; }
+      header#header { height:64px; padding-inline:16px; }
+      #hero { margin-left:0; width:100%; height:min(76vh,620px); min-height:430px; }
+      #main,#search-results-section { margin-left:0; }
+      #rows-container { padding-inline:16px; }
+    }
+    @media (max-width:560px) {
+      .logo { font-size:1.05rem; } .nav-links { gap:.5rem; }
+      .hero-content { left:18px; right:18px; bottom:10vh; }
+      .hero-title { font-size:clamp(2.3rem,12vw,4rem); }
+    }
   </style>
 <script>
   // The TV wrapper uses app=tv only as a shell marker. The website itself
@@ -1047,7 +1100,7 @@
 
 <!-- ─────────────── NAVBAR ─────────────── -->
 <header id="header">
-  <div class="logo" id="logo">TFLIX</div>
+  <div class="logo" id="logo">▶ Cinema Library</div>
   <button class="home-mobile-menu" id="home-mobile-menu" type="button" aria-expanded="false" aria-controls="home-nav" aria-label="Deschide meniul">☰</button>
 
   <nav class="nav-links" id="home-nav">
