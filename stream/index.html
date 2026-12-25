@@ -768,8 +768,29 @@
           <button id="own-skip-intro" type="button" aria-label="Sari peste intro" title="Sari peste intro" hidden>⏭ Intro</button>
           <input id="own-timeline" type="range" min="0" max="100" value="0" step="0.1" aria-label="Poziție redare">
           <span id="own-time">0:00 / 0:00</span>
-          <select id="own-quality" aria-label="Claritate video"><option value="auto">Auto</option><option value="1080p">1080p</option><option value="720p">720p</option><option value="480p">480p</option></select>
-          <select id="own-picture" aria-label="Profil imagine"><option value="standard">Standard</option><option value="cinema">Cinema</option><option value="bright">Luminos</option><option value="contrast">Contrast</option><option value="vivid">Viu</option><option value="natural">Natural</option><option value="night">Noapte</option></select>
+          <div class="player-setting" id="quality-setting">
+            <button class="player-setting-trigger" id="own-quality-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="own-quality-menu" title="Calitate video">Calitate: Auto <span aria-hidden="true">⌄</span></button>
+            <div class="player-setting-menu" id="own-quality-menu" role="menu" aria-label="Calitate video" hidden>
+              <button type="button" role="menuitemradio" data-quality="auto" aria-checked="true">Automat <span>Auto</span></button>
+              <button type="button" role="menuitemradio" data-quality="1080p" aria-checked="false">Full HD <span>1080p</span></button>
+              <button type="button" role="menuitemradio" data-quality="720p" aria-checked="false">HD <span>720p</span></button>
+              <button type="button" role="menuitemradio" data-quality="480p" aria-checked="false">SD <span>480p</span></button>
+            </div>
+            <select id="own-quality" aria-label="Claritate video" tabindex="-1" aria-hidden="true" hidden><option value="auto">Auto</option><option value="1080p">1080p</option><option value="720p">720p</option><option value="480p">480p</option></select>
+          </div>
+          <div class="player-setting" id="picture-setting">
+            <button class="player-setting-trigger" id="own-picture-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="own-picture-menu" title="Profil imagine">Imagine: Standard <span aria-hidden="true">⌄</span></button>
+            <div class="player-setting-menu" id="own-picture-menu" role="menu" aria-label="Profil imagine" hidden>
+              <button type="button" role="menuitemradio" data-picture="standard" aria-checked="true">Standard <span>Natural</span></button>
+              <button type="button" role="menuitemradio" data-picture="cinema" aria-checked="false">Cinema <span>Film</span></button>
+              <button type="button" role="menuitemradio" data-picture="bright" aria-checked="false">Luminos <span>Bright</span></button>
+              <button type="button" role="menuitemradio" data-picture="contrast" aria-checked="false">Contrast <span>Detalii</span></button>
+              <button type="button" role="menuitemradio" data-picture="vivid" aria-checked="false">Viu <span>Vivid</span></button>
+              <button type="button" role="menuitemradio" data-picture="natural" aria-checked="false">Natural <span>Soft</span></button>
+              <button type="button" role="menuitemradio" data-picture="night" aria-checked="false">Noapte <span>Dark</span></button>
+            </div>
+            <select id="own-picture" aria-label="Profil imagine" tabindex="-1" aria-hidden="true" hidden><option value="standard">Standard</option><option value="cinema">Cinema</option><option value="bright">Luminos</option><option value="contrast">Contrast</option><option value="vivid">Viu</option><option value="natural">Natural</option><option value="night">Noapte</option></select>
+          </div>
           <span class="control-spacer"></span>
           <button id="own-next" type="button" aria-label="Alege episodul" title="Alege episodul" hidden>☷ Episod</button>
           <button id="own-mute" type="button" aria-label="Arată volumul" aria-expanded="false" title="Arată volumul">🔊</button>
@@ -1423,6 +1444,7 @@ function applyOwnPicture(value) {
     $('picture-overlay')?.classList.remove('cinema','bright','contrast','vivid','natural','night');
   }
   $('own-picture').value = profile;
+  syncPlayerSettingMenus();
   localStorage.setItem(OWN_PICTURE_KEY, profile);
 }
 function parseSubtitles(text) {
@@ -1792,6 +1814,76 @@ function toggleVolumeControl() {
   showOwnControls();
   document.dispatchEvent(new CustomEvent(open ? 'rioma:volume-opened' : 'rioma:volume-closed'));
 }
+const PLAYER_QUALITY_LABELS = { auto: 'Auto', '1080p': '1080p', '720p': '720p', '480p': '480p' };
+const PLAYER_PICTURE_LABELS = { standard: 'Standard', cinema: 'Cinema', bright: 'Luminos', contrast: 'Contrast', vivid: 'Viu', natural: 'Natural', night: 'Noapte' };
+function syncPlayerSettingMenus() {
+  const quality = $('own-quality')?.value || 'auto';
+  const picture = $('own-picture')?.value || 'standard';
+  const qualityTrigger = $('own-quality-trigger');
+  const pictureTrigger = $('own-picture-trigger');
+  if (qualityTrigger) qualityTrigger.innerHTML = `Calitate: ${PLAYER_QUALITY_LABELS[quality] || 'Auto'} <span aria-hidden="true">⌄</span>`;
+  if (pictureTrigger) pictureTrigger.innerHTML = `Imagine: ${PLAYER_PICTURE_LABELS[picture] || 'Standard'} <span aria-hidden="true">⌄</span>`;
+  document.querySelectorAll('[data-quality]').forEach(button => button.setAttribute('aria-checked', String(button.dataset.quality === quality)));
+  document.querySelectorAll('[data-picture]').forEach(button => button.setAttribute('aria-checked', String(button.dataset.picture === picture)));
+}
+function closePlayerSettingMenus(returnFocus = false) {
+  for (const id of ['quality', 'picture']) {
+    const menu = $(`own-${id}-menu`);
+    const trigger = $(`own-${id}-trigger`);
+    if (menu) menu.hidden = true;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+  if (returnFocus) $('own-quality-trigger')?.focus({ preventScroll: true });
+}
+function setupPlayerSettingMenus() {
+  const definitions = [
+    { key: 'quality', trigger: 'own-quality-trigger', menu: 'own-quality-menu', select: 'own-quality', data: 'quality' },
+    { key: 'picture', trigger: 'own-picture-trigger', menu: 'own-picture-menu', select: 'own-picture', data: 'picture' }
+  ];
+  for (const item of definitions) {
+    const trigger = $(item.trigger);
+    const menu = $(item.menu);
+    const select = $(item.select);
+    if (!trigger || !menu || !select || trigger.dataset.bound === '1') continue;
+    trigger.dataset.bound = '1';
+    trigger.addEventListener('click', () => {
+      const opening = menu.hidden;
+      closePlayerSettingMenus();
+      menu.hidden = !opening;
+      trigger.setAttribute('aria-expanded', String(opening));
+      if (opening) menu.querySelector('button[aria-checked="true"]')?.focus({ preventScroll: true });
+      showOwnControls();
+    });
+    menu.addEventListener('click', event => {
+      const option = event.target.closest(`[data-${item.data}]`);
+      if (!option) return;
+      select.value = option.dataset[item.data];
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      closePlayerSettingMenus();
+      trigger.focus({ preventScroll: true });
+      showOwnControls();
+    });
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closePlayerSettingMenus();
+        trigger.focus({ preventScroll: true });
+      }
+    });
+  }
+  if (!document.documentElement.dataset.playerSettingsOutsideBound) {
+    document.documentElement.dataset.playerSettingsOutsideBound = '1';
+    document.addEventListener('pointerdown', event => {
+      if (event.target.closest?.('.player-setting')) return;
+      closePlayerSettingMenus();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closePlayerSettingMenus();
+    });
+  }
+  syncPlayerSettingMenus();
+}
+
 function setupOwnControls() {
   $('own-play').addEventListener('click', toggleOwnPlayback);
   $('resume-continue')?.addEventListener('click', () => chooseResumeDecision('continue'));
@@ -1815,11 +1907,13 @@ function setupOwnControls() {
   });
   $('own-quality').addEventListener('change', event => {
     const quality = event.target.value;
+    syncPlayerSettingMenus();
     localStorage.setItem(OWN_QUALITY_KEY, quality);
     ownCommand('setQuality', [quality]);
     toast(quality === 'auto' ? 'Claritatea este setată pe Auto.' : `S-a solicitat claritatea ${quality}, dacă este disponibilă.`);
   });
   $('own-picture').addEventListener('change', event => applyOwnPicture(event.target.value));
+  setupPlayerSettingMenus();
   $('own-captions').addEventListener('click', () => {
     toggleSubtitlePanel();
   });
