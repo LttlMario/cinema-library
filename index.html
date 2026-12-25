@@ -841,92 +841,170 @@
       background: #09090b;
     }
 
-    /* TFlix-style desktop navigation rail. Existing navigation elements stay
-       in the DOM, so all original links and handlers continue to work. */
-    @media (min-width: 861px) {
-      header {
-        top: 0; right: auto; bottom: 0; left: 0;
-        width: 116px; height: 100vh;
-        padding: 22px 0;
-        display: flex; flex-direction: column; align-items: center;
-        gap: 0;
-        background: #0c0c10;
-        border-right: 1px solid rgba(255,255,255,.07);
-        border-bottom: 0;
+    /* Desktop app navigation: restore a spacious horizontal top bar.
+       The old 116px rail forced labels into narrow, cramped vertical buttons. */
+    @media (min-width:861px) {
+      #header {
+        position:fixed;
+        top:0; right:0; bottom:auto; left:0;
+        z-index:500;
+        width:100%; height:76px;
+        padding:0 clamp(20px,3vw,48px);
+        display:flex;
+        flex-direction:row;
+        align-items:center;
+        justify-content:flex-start;
+        gap:clamp(18px,2.1vw,34px);
+        background:rgba(10,10,13,.94);
+        border-right:0;
+        border-bottom:1px solid rgba(255,255,255,.075);
+        backdrop-filter:blur(18px) saturate(140%);
+        -webkit-backdrop-filter:blur(18px) saturate(140%);
       }
-      header.scrolled { background: #0c0c10; backdrop-filter: none; }
-      .logo {
-        width: 100%; margin: 0 0 30px;
-        text-align: center;
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 0;
-        font-weight: 400;
-        letter-spacing: .08em;
-        color: var(--accent);
-        text-shadow: 0 0 22px rgba(229,9,20,.38);
+      #header.scrolled { background:rgba(10,10,13,.97); }
+      #header .logo {
+        flex:0 0 auto;
+        width:auto;
+        margin:0;
+        text-align:left;
+        font-family:'Bricolage Grotesque',sans-serif;
+        font-size:1.55rem;
+        font-weight:800;
+        letter-spacing:-.045em;
+        line-height:1;
       }
-      .logo::after {
-        content: 'TFLIX';
-        display: block;
-        font-size: 1.72rem;
-        line-height: 1;
+      #header .logo::after { content:none; }
+      #header .nav-links {
+        flex:0 1 auto;
+        width:auto;
+        min-width:0;
+        display:flex;
+        flex-direction:row;
+        align-items:center;
+        justify-content:flex-start;
+        gap:clamp(13px,1.55vw,24px);
       }
-      .nav-links {
-        width: 100%; display: flex; flex-direction: column;
-        align-items: stretch; gap: 5px;
+      #header .nav-link,
+      #header .library-nav-btn {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:auto;
+        min-height:42px;
+        padding:0 2px;
+        border-radius:9px;
+        color:#b8b8c1;
+        font-size:clamp(.76rem,.86vw,.9rem);
+        font-weight:600;
+        line-height:1.2;
+        text-align:center;
+        white-space:nowrap;
+        flex:0 0 auto;
       }
-      .nav-link, .library-nav-btn {
-        display: flex; align-items: center; justify-content: center;
-        min-height: 44px; width: 100%; padding: 7px 8px;
-        color: #a1a1aa; font-size: .67rem; font-weight: 600;
-        text-align: center; white-space: normal;
-        border-radius: 0; transition: color .18s, background .18s;
+      #header .nav-link:hover,
+      #header .library-nav-btn:hover { color:#fff; background:rgba(255,255,255,.055); }
+      #header .nav-link.active {
+        color:#fff;
+        background:rgba(229,9,20,.13);
+        padding-inline:11px;
       }
-      .nav-link:hover, .library-nav-btn:hover,
-      .nav-link.active { color: #fff; background: rgba(229,9,20,.13); }
-      .nav-link.active::after { left: 0; right: auto; top: 7px; bottom: 7px; width: 3px; height: auto; border-radius: 0 3px 3px 0; }
-      .nav-dropdown { width: 100%; }
-      .nav-dropdown > .nav-link { width: 100%; }
-      .nav-submenu {
-        top: 0; left: calc(100% + 8px); transform: none;
-        min-width: 190px; border-radius: 7px;
-        background: #141419; border-color: rgba(255,255,255,.11);
+      #header .nav-link.active::after {
+        left:11px; right:11px; top:auto; bottom:3px;
+        width:auto; height:2px; border-radius:2px;
       }
-      .nav-submenu.open { animation: tflixRailPop .15s ease both; }
-      @keyframes tflixRailPop { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
-      #favorites-nav { margin-top: 6px; }
-      .nav-right {
-        width: 100%; margin: auto 0 0; padding-top: 14px;
-        flex-direction: column; gap: 8px;
+      #header .nav-dropdown { width:auto; flex:0 0 auto; }
+      #header .nav-dropdown > .nav-link { width:auto; }
+      #header .nav-submenu {
+        top:calc(100% + 12px);
+        left:50%;
+        transform:translateX(-50%);
+        min-width:205px;
+        border-radius:12px;
+        background:#151519;
+        border-color:rgba(255,255,255,.1);
       }
-      .search-wrap, .theme-toggle, .contribute-btn { flex: 0 0 auto; }
-      .search-toggle, .theme-toggle {
-        width: 42px; height: 42px; border-radius: 6px;
-        background: transparent; border: 1px solid transparent;
+      #header .nav-submenu.open { animation:navTopPop .16s ease both; }
+      @keyframes navTopPop {
+        from { opacity:0; transform:translate(-50%,-5px); }
+        to { opacity:1; transform:translate(-50%,0); }
       }
-      .search-toggle:hover, .theme-toggle:hover { background: #18181f; border-color: var(--line); transform: none; }
-      .search-wrap.open #search {
-        position: fixed; left: 126px; bottom: 22px; z-index: 500;
-        width: 260px; height: 42px; padding: 0 2.4rem 0 1rem;
-        background: #141419; border-radius: 6px;
+      #header #favorites-nav {
+        margin:0;
+        padding:0 12px;
+        border:1px solid rgba(255,255,255,.09);
+        background:rgba(255,255,255,.035);
       }
-      .search-wrap.open #search-clear { position: fixed; left: 356px; right: auto; bottom: 32px; z-index: 501; }
-      .contribute-btn {
-        width: 42px; height: 42px; justify-content: center;
-        padding: 0; border-radius: 6px; background: transparent;
-        border-color: transparent; font-size: 1rem;
+      #header .nav-right {
+        flex:1 1 auto;
+        width:auto;
+        min-width:0;
+        margin:0 0 0 auto;
+        padding:0;
+        display:flex;
+        flex-direction:row;
+        align-items:center;
+        justify-content:flex-end;
+        gap:clamp(8px,1vw,15px);
       }
-      .contribute-btn:hover { background: #18181f; border-color: var(--line); box-shadow: none; transform: none; }
-      .contribute-btn .s-name { display: none; }
-
-      #hero, #main, #search-results-section, .site-footer { margin-left: 116px; }
-      #hero { width: calc(100% - 116px); }
-      #search-results-section { padding-left: clamp(2rem, 4vw, 4rem); }
-      .row { padding-left: clamp(2rem, 4vw, 4rem); }
-      .row-head { padding-right: clamp(2rem, 4vw, 4rem); }
-      .scroller { padding-right: clamp(2rem, 4vw, 4rem); }
-      .hero-content { left: clamp(2rem, 4vw, 4rem); }
-      .hero-dots { right: clamp(2rem, 4vw, 4rem); }
+      #header .search-wrap,
+      #header .theme-toggle,
+      #header .contribute-btn { flex:0 0 auto; }
+      #header .search-toggle {
+        width:42px; height:42px;
+        border-radius:11px;
+        background:transparent;
+        border:1px solid transparent;
+      }
+      #header .search-toggle:hover {
+        background:rgba(255,255,255,.07);
+        border-color:rgba(255,255,255,.08);
+      }
+      #header .search-wrap.open #search {
+        position:absolute;
+        top:calc(100% + 12px);
+        right:0; bottom:auto; left:auto;
+        z-index:510;
+        width:min(320px,32vw);
+        height:44px;
+        padding:0 2.5rem 0 1rem;
+        background:#17171c;
+        border:1px solid rgba(255,255,255,.16);
+        border-radius:12px;
+      }
+      #header .search-wrap.open #search-clear {
+        position:absolute;
+        top:50%; right:10px; bottom:auto; left:auto;
+        transform:translateY(-50%);
+        z-index:511;
+      }
+      #header .contribute-btn {
+        min-height:40px;
+        width:auto;
+        padding:0 13px;
+        justify-content:center;
+        border-radius:11px;
+        font-size:.78rem;
+      }
+      #header .contribute-btn .s-name { display:inline; }
+      #hero, #main, #search-results-section, .site-footer {
+        margin-left:0;
+      }
+      #hero { width:100%; }
+      #hero { margin-top:76px; }
+      #search-results-section { padding-left:clamp(24px,4vw,64px); }
+      .row { padding-left:clamp(24px,4vw,64px); }
+      .row-head { padding-right:clamp(24px,4vw,64px); }
+      .scroller { padding-right:clamp(24px,4vw,64px); }
+      .hero-content { left:clamp(24px,4vw,64px); }
+      .hero-dots { right:clamp(24px,4vw,64px); }
+    }
+    @media (min-width:861px) and (max-width:1120px) {
+      #header { gap:14px; padding-inline:18px; }
+      #header .logo { font-size:1.35rem; }
+      #header .nav-links { gap:10px; }
+      #header .nav-link,#header .library-nav-btn { font-size:.73rem; }
+      #header #favorites-nav { padding-inline:8px; }
+      #header .contribute-btn { padding-inline:9px; }
     }
 
     .hero-title, .row-title, .modal-title, .empty h3 { font-family: 'Inter', system-ui, sans-serif; }
