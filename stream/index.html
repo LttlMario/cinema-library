@@ -238,7 +238,27 @@
     .player-source-controls button:hover { background:var(--accent); border-color:var(--accent-h); }
     .player-wrap:fullscreen .player-source-controls,.player-wrap:-webkit-full-screen .player-source-controls,.player-wrap:-moz-full-screen .player-source-controls { top:1.25rem; right:1.25rem; }
     @media (max-width:640px){.player-source-controls{left:.7rem;right:.7rem;justify-content:flex-end}.provider-select{min-width:120px;max-width:170px}}
-    .custom-controls { min-height:0; background:#000; }
+    .custom-controls {
+      min-height:0;
+      background:linear-gradient(180deg,rgba(8,8,12,.12) 0%,rgba(8,8,12,.9) 42%,rgba(8,8,12,.98) 100%);
+      backdrop-filter:blur(12px) saturate(125%);
+      -webkit-backdrop-filter:blur(12px) saturate(125%);
+      border-top:1px solid rgba(255,255,255,.08);
+    }
+    .custom-controls button,.custom-controls select {
+      border-color:rgba(255,255,255,.16);
+      background:rgba(28,28,35,.88);
+      transition:background .16s ease,border-color .16s ease,transform .16s ease;
+    }
+    .custom-controls button:hover,.custom-controls select:hover {
+      background:rgba(229,9,20,.92);
+      border-color:rgba(255,60,70,.9);
+      transform:translateY(-1px);
+    }
+    .custom-controls button:focus-visible,.custom-controls select:focus-visible {
+      outline:2px solid #ff3945;
+      outline-offset:2px;
+    }
     .custom-controls.controls-idle,.player-wrap.controls-idle .custom-controls { opacity:0; transform:translateY(100%); pointer-events:none; }
     .custom-controls.tv-hidden { opacity:0; transform:translateY(100%); pointer-events:none; }
     .player-fullscreen-action.tv-hidden { opacity:0; transform:translateY(100%); pointer-events:none; }
@@ -1518,42 +1538,86 @@ async function autoLoadRomanianSubtitle(loadToken) {
   subtitleAutoController?.abort();
   const controller = new AbortController();
   subtitleAutoController = controller;
-  let cacheKey = '';
-  let cachedContent = '';
   try {
     const status = $('subtitle-status');
-    if (status) status.textContent = 'Se caută automat subtitrarea în română…';
-    const params = new URLSearchParams({ tmdb_id: state.id, type: state.type, season: String(state.season || 1), episode: String(state.episode || 1), languages: 'ro' });
+    if (status) status.textContent = 'Se caută automat subtitrarea română potrivită versiunii video…';
+    const params = new URLSearchParams({
+      tmdb_id: state.id,
+      type: state.type,
+      season: String(state.season || 1),
+      episode: String(state.episode || 1),
+      languages: 'ro'
+    });
     const searchResponse = await fetchSubtitle(subtitleApiUrl(`/api/subtitles/search?${params}`), controller);
     const searchText = await searchResponse.text();
     let searchPayload = {};
-    try { searchPayload = JSON.parse(searchText); } catch { throw new Error('Româna este solicitată automat de sursa Rioma. Căutarea suplimentară online necesită un backend securizat.'); }
-    if (!searchResponse.ok) throw new Error(searchPayload.error || 'Căutarea online nu este disponibilă.');
-    subtitleResults = rankSubtitleCandidates(searchPayload.data, 'ro').filter(item => item.language === 'ro');
-    selectedSubtitleFileId = subtitleResults[0]?.id || null;
-    if (!selectedSubtitleFileId) { if (status) status.textContent = 'Nu am găsit automat subtitrare în română pentru acest titlu.'; return; }
-    const selectedCandidate = subtitleResults[0];
-    // Cache by the exact selected upload ID. The previous title-only cache key
-    // could silently reuse a different upload after the API ranking changed.
-    cacheKey = `cinemalibrary_subtitle_${state.type}_${state.id}_${state.season || 1}_${state.episode || 1}_ro_${selectedSubtitleFileId}`;
-    try { cachedContent = localStorage.getItem(cacheKey) || ''; } catch {}
-    if (cachedContent && !parseSubtitles(cachedContent).length) cachedContent = '';
-    if (status) status.textContent = `Cea mai bună potrivire română găsită: ${selectedCandidate.score}/100 · ${selectedCandidate.release}.`;
-    const content = cachedContent || await (async () => {
-      const contentResponse = await fetchSubtitle(subtitleApiUrl(`/api/subtitles/content?file_id=${encodeURIComponent(selectedSubtitleFileId)}`), controller);
-      if (!contentResponse.ok) throw new Error('Subtitrarea nu a putut fi descărcată.');
-      return contentResponse.text();
-    })();
+    try { searchPayload = JSON.parse(searchText); }
+    catch { throw new Error('Serviciul de subtitrări a returnat un răspuns invalid.'); }
+    if (!searchResponse.ok) throw new Error(searchPayload.error || 'Căutarea automată nu este disponibilă.');
+    subtitleResults = rankSubtitleCandidates(searchPayload.data, 'ro')
+      .filter(item => item.language === 'ro')
+      .slice(0, 6);
+    if (!subtitleResults.length) {
+      if (status) status.textContent = 'Nu am găsit o subtitrare română pentru acest titlu/episod.';
+      return;
+    }
+
+    // Do not trust only the first OpenSubtitles result. A high-ranked upload
+    // can still be the wrong cut, empty, malformed or incorrectly packaged.
+    // Validate each candidate's actual timed cues before selecting it.
+    let selected = null;
+    let selectedCues = [];
+    let selectedContent = '';
+    for (let index = 0; index < subtitleResults.length; index++) {
+      if (token !== subtitleAutoToken || loadToken !== playerLoadToken) return;
+      const candidate = subtitleResults[index];
+      const cacheKey = `cinemalibrary_subtitle_${state.type}_${state.id}_${state.season || 1}_${state.episode || 1}_ro_${candidate.id}`;
+      let content = '';
+      try { content = localStorage.getItem(cacheKey) || ''; } catch {}
+      let cues = content ? parseSubtitles(content) : [];
+      if (!cues.length) {
+        try {
+          const response = await fetchSubtitle(
+            subtitleApiUrl(`/api/subtitles/content?file_id=${encodeURIComponent(candidate.id)}`),
+            controller
+          );
+          if (!response.ok) continue;
+          content = await response.text();
+          cues = parseSubtitles(content);
+        } catch (error) {
+          if (error.name === 'AbortError') throw error;
+          continue;
+        }
+      }
+      if (cues.length < 3) continue;
+      selected = candidate;
+      selectedCues = cues;
+      selectedContent = content;
+      try { localStorage.setItem(cacheKey, content); } catch {}
+      break;
+    }
+
     if (token !== subtitleAutoToken || loadToken !== playerLoadToken) return;
-    subtitleCues = parseSubtitles(content);
-    if (!subtitleCues.length) throw new Error('Fișierul de subtitrare nu conține replici valide. Apasă din nou pentru a reîncerca.');
+    if (!selected || !selectedCues.length) {
+      if (status) status.textContent = 'Am găsit rezultate, dar niciun fișier nu a trecut verificarea. Încearcă o altă sursă pentru episod.';
+      return;
+    }
+
+    selectedSubtitleFileId = selected.id;
+    subtitleCues = selectedCues;
     subtitleOffset = 0;
-    try { localStorage.setItem(cacheKey, content); } catch {}
+    subtitleCursor = 0;
+    subtitleLastTime = -1;
+    subtitleRenderedTime = -1;
     startSubtitleDisplayLoop();
-    if (status) status.textContent = `Subtitrarea română selectată automat (${subtitleResults[0]?.score || 0}/100, ${subtitleCues.length} replici).`;
+    if (status) {
+      status.textContent = `Subtitrare română selectată automat · potrivire ${selected.score}/100 · ${subtitleCues.length} replici.`;
+    }
   } catch (error) {
     if (error.name === 'AbortError') return;
-    if (token === subtitleAutoToken && loadToken === playerLoadToken && $('subtitle-status')) $('subtitle-status').textContent = error.message || 'Româna este solicitată automat de sursa Rioma.';
+    if (token === subtitleAutoToken && loadToken === playerLoadToken && $('subtitle-status')) {
+      $('subtitle-status').textContent = error.message || 'Nu am putut încărca automat subtitrarea.';
+    }
   } finally {
     if (subtitleAutoController === controller) subtitleAutoController = null;
   }
