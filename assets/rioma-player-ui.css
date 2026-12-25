@@ -114,3 +114,27 @@
 @media(min-width:861px){
   #player-wrap.rioma-ui .custom-controls{padding:13px 18px 14px!important;gap:7px!important}
 }
+
+/* Rioma's top source selector follows the same compact chrome language. */
+#player-wrap.rioma-ui .player-source-controls{
+  top:14px!important;right:14px!important;gap:6px!important;padding:5px!important;
+  border:1px solid rgba(255,255,255,.13)!important;border-radius:11px!important;
+  background:rgba(8,10,15,.78)!important;box-shadow:0 8px 24px rgba(0,0,0,.28)!important;
+  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+}
+#player-wrap.rioma-ui .player-source-controls select,
+#player-wrap.rioma-ui .player-source-controls button{
+  min-height:34px!important;height:34px!important;padding:0 11px!important;
+  border:1px solid rgba(255,255,255,.12)!important;border-radius:8px!important;
+  background:rgba(255,255,255,.075)!important;color:#f5f6fa!important;
+  font:650 11px system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+#player-wrap.rioma-ui .player-source-controls button:hover,
+#player-wrap.rioma-ui .player-source-controls select:hover{
+  background:rgba(229,9,20,.82)!important;border-color:rgba(255,90,101,.5)!important;
+}
+#player-wrap.rioma-ui .player-back-action{
+  min-height:34px!important;padding:0 11px!important;border-radius:9px!important;
+  border:1px solid rgba(255,255,255,.13)!important;background:rgba(8,10,15,.78)!important;
+  font-size:11px!important;backdrop-filter:blur(12px)!important;
+}
