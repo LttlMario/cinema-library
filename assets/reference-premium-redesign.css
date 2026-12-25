@@ -52,3 +52,14 @@ body.cinema-shell-page:has(#cinema-sidebar):not(:has(#hero))>.shell-hero{margin-
  body.cinema-shell-page:has(#cinema-sidebar):not(:has(#hero))>footer.site-footer,
  body.cinema-shell-page:has(#cinema-sidebar):not(:has(#hero))>.shell-hero{margin-left:0!important;width:100%!important}
 }
+
+/* Desktop: the sidebar replaces the duplicate central navigation.
+   Keep the brand and search field in the top bar; mobile keeps its compact menu. */
+@media(min-width:861px){
+  .cinema-shell-header .nav-links{flex:1!important;justify-content:flex-end!important}
+  .cinema-shell-header .nav-links>.nav-link,
+  .cinema-shell-header .nav-links>.nav-dropdown,
+  .cinema-shell-header .nav-links>.library-nav-btn{display:none!important}
+  .cinema-shell-header .nav-links>.search-wrap{margin-left:auto!important}
+  .cinema-shell-header .mobile-nav-toggle{display:none!important}
+}
