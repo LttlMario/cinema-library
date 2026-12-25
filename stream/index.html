@@ -201,7 +201,7 @@
     .enhancer-control output { color:var(--text); font-variant-numeric:tabular-nums; }
     .enhancer-control input { width:100%; accent-color:var(--accent); cursor:pointer; }
     @media (max-width:560px){.enhancer-controls{grid-template-columns:1fr}}
-    .next-episode-action { position:absolute; right:1rem; bottom:5.35rem; z-index:10; min-width:210px; border-color:rgba(255,255,255,.24); background:rgba(20,20,26,.94); color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.45); white-space:nowrap; text-align:center; }
+    .next-episode-action { position:absolute; top:58px; right:14px; bottom:auto; z-index:16; min-width:210px; min-height:38px; border-color:rgba(255,255,255,.24); background:rgba(12,14,19,.94); color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.45); white-space:nowrap; text-align:center; }
     .next-episode-action:hover { background:var(--accent); color:#fff; }
     .player-fullscreen-action { position:absolute; right:.85rem; bottom:1.15rem; z-index:7; display:grid; place-items:center; width:42px; height:38px; padding:0; border:1px solid rgba(255,255,255,.42); border-radius:8px; background:rgba(10,10,14,.9); color:#fff; cursor:pointer; opacity:.92; box-shadow:0 4px 16px rgba(0,0,0,.5); transition:opacity .22s ease, transform .22s ease, background .18s ease, border-color .18s ease; }
     /* The fullscreen button follows the same idle timeout as the rest of Hailmi controls. */
@@ -1165,11 +1165,11 @@ let endRecommendationsShownForToken = 0;
 let recommendationAbortController = null;
 const OWN_QUALITY_KEY = 'cinemalibrary_player_quality_v1';
 const OWN_PICTURE_KEY = 'cinemalibrary_player_picture_v1';
-// Intro ranges are keyed by TMDB ID, season and episode. Add entries only
-// when the exact intro interval has been verified for that episode.
-const RIOMA_INTRO_MARKERS = Object.freeze({
-  // "tv-1396-s1-e1": { start: 72, end: 96 }
-});
+// Manual Rioma intro skip: the source does not expose reliable per-episode
+// intro timestamps. Offer a clear, user-triggered 90-second jump during the
+// opening minutes rather than silently guessing an episode-specific marker.
+const RIOMA_INTRO_SKIP_SECONDS = 90;
+const RIOMA_INTRO_SKIP_WINDOW_SECONDS = 300;
 let riomaIntroSkippedForLoad = false;
 function riomaIntroMarkerKey() {
   if (!state || state.type !== 'tv') return '';
@@ -1178,23 +1178,26 @@ function riomaIntroMarkerKey() {
 function updateRiomaSkipIntro() {
   const button = $('own-skip-intro');
   if (!button) return;
-  const marker = RIOMA_INTRO_MARKERS[riomaIntroMarkerKey()];
-  const inIntro = Boolean(
-    state?.server === 3 && marker &&
-    Number.isFinite(marker.start) && Number.isFinite(marker.end) &&
-    marker.end > marker.start &&
-    ownCurrentTime >= marker.start && ownCurrentTime < marker.end &&
-    !riomaIntroSkippedForLoad && !ownPaused
-  );
-  button.hidden = !inIntro;
+  const inOpeningWindow = state?.type === 'tv' &&
+    Number(state?.server) === 3 &&
+    providerReady &&
+    ownCurrentTime >= 10 &&
+    ownCurrentTime <= RIOMA_INTRO_SKIP_WINDOW_SECONDS &&
+    !riomaIntroSkippedForLoad &&
+    !ownPaused;
+  button.hidden = !inOpeningWindow;
+  button.title = `Sari peste intro: avansează cu ${RIOMA_INTRO_SKIP_SECONDS} secunde`;
 }
 function skipRiomaIntro() {
-  const marker = RIOMA_INTRO_MARKERS[riomaIntroMarkerKey()];
-  if (!marker || riomaIntroSkippedForLoad || state?.server !== 3) return;
+  if (riomaIntroSkippedForLoad || Number(state?.server) !== 3 || state?.type !== 'tv') return;
+  const current = getSubtitlePlaybackTime();
+  const target = Math.min(ownDuration || Infinity, current + RIOMA_INTRO_SKIP_SECONDS);
+  if (!Number.isFinite(target) || target <= current) return;
   riomaIntroSkippedForLoad = true;
-  ownCommand('seek', [marker.end]);
+  ownCommand('seek', [target]);
   $('own-skip-intro').hidden = true;
   showOwnControls();
+  toast('Intro omis · +90 secunde');
 }
 
 function ownCommand(command, args = []) {
