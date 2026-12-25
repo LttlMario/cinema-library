@@ -253,12 +253,7 @@
     #own-time { color:#eee; font-size:10px; white-space:nowrap; }
     #own-volume { position:absolute; right:74px; bottom:calc(100% + 8px); width:4px; height:84px; display:none; writing-mode:vertical-lr; direction:rtl; accent-color:var(--accent); }
     .custom-controls.volume-open #own-volume { display:block; }
-    #own-next,#own-skip-intro { min-width:32px; padding-inline:7px; }
-    #own-skip-intro { border-color:var(--accent-h); background:var(--accent); color:#fff; font-weight:800; }
-    #own-skip-intro:hover { filter:brightness(1.12); }
-    #own-skip-intro[hidden] { display:none !important; }
     /* Floating intro action stays above the control bar instead of being covered. */
-    .player-wrap .player-skip-intro {
       position:absolute;right:18px;bottom:clamp(82px,11vw,104px);z-index:35;
       display:inline-flex;align-items:center;justify-content:center;gap:8px;
       min-height:42px;padding:0 16px;border:1px solid rgba(255,105,115,.75);
@@ -267,15 +262,8 @@
       box-shadow:0 8px 26px rgba(0,0,0,.45),0 3px 14px rgba(229,9,20,.25);
       cursor:pointer;pointer-events:auto;transition:transform .16s ease,filter .16s ease;
     }
-    .player-wrap .player-skip-intro:hover {filter:brightness(1.12);transform:translateY(-2px)}
-    .player-wrap .player-skip-intro:focus-visible {outline:3px solid #fff;outline-offset:3px}
-    .player-wrap .player-skip-intro[hidden],
-    .player-wrap.controls-idle .player-skip-intro {display:none!important}
     @media(max-width:560px){
-      .player-wrap .player-skip-intro{right:10px;bottom:76px;min-height:38px;padding:0 12px;font-size:11px}
     }
-    .player-wrap:fullscreen .player-skip-intro,
-    .player-wrap:-webkit-full-screen .player-skip-intro{bottom:112px;right:24px}
     #own-timeline::-webkit-slider-runnable-track,#own-volume::-webkit-slider-runnable-track { height:4px; border-radius:999px; background:#555861; }
     #own-timeline::-webkit-slider-thumb,#own-volume::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:12px; height:12px; margin-top:-4px; border:2px solid #fff; border-radius:50%; background:var(--accent); box-shadow:0 1px 4px #0008; }
     #own-timeline::-moz-range-track,#own-volume::-moz-range-track { height:4px; border-radius:999px; background:#555861; }
@@ -606,7 +594,6 @@
           <button id="own-server" type="button" aria-label="Alege serverul Cinesrc" title="Alege serverul Cinesrc">▣ Server</button>
         </div>
         <div class="subtitle-layer" id="subtitle-layer" hidden><span class="subtitle-text" id="subtitle-text"></span></div>
-        <button id="own-skip-intro" class="player-skip-intro" type="button" aria-label="Sari peste intro" title="Sari peste intro" hidden>⏭ Sari peste intro</button>
         <div class="custom-controls" id="custom-controls" aria-label="Controale Hailmi">
           <button id="own-play" type="button" aria-label="Redare">▶</button>
           <button id="own-restart" type="button" aria-label="Pornește de la început">↺</button>
@@ -1675,7 +1662,6 @@ function setupOwnControls() {
   $('own-restart').addEventListener('click', () => ownCommand('seek', [0]));
   $('own-back10').addEventListener('click', () => seekOwn(-10));
   $('own-forward10').addEventListener('click', () => seekOwn(10));
-  $('own-skip-intro').addEventListener('click', skipRiomaIntro);
   $('own-mute').addEventListener('click', toggleVolumeControl);
   $('own-volume').addEventListener('input', event => {
     const volume = Math.max(0, Math.min(1, Number(event.target.value) || 0));
@@ -1832,8 +1818,6 @@ function loadPlayer() {
   clearTimeout(autoNextEpisodeTimer);
   autoNextEpisodeTimer = 0;
   riomaIntroSkippedForLoad = false;
-  const skipIntroButton = $('own-skip-intro');
-  if (skipIntroButton) skipIntroButton.hidden = true;
   playerLoadStartedAt = performance.now();
   playerControlMetricRecorded = false;
   playerFrameMetricRecorded = false;
