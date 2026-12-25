@@ -6,8 +6,8 @@
   <title>Cinema Library — Vizionare</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cinesrc.st" crossorigin>
-  <link rel="dns-prefetch" href="//cinesrc.st">
+  <link rel="preconnect" href="https://player.embedheaven.st" crossorigin>
+  <link rel="dns-prefetch" href="//player.embedheaven.st">
   <link rel="preconnect" href="https://api.themoviedb.org">
   <link rel="dns-prefetch" href="//api.themoviedb.org">
   <link rel="preconnect" href="https://image.tmdb.org">
@@ -594,7 +594,7 @@
         <button class="player-back-action" id="player-back-action" type="button" title="Înapoi la popup" aria-label="Înapoi la popup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Înapoi</span></button>
         <div class="player-source-controls" id="player-source-controls" aria-label="Surse video">
           <select id="own-provider" class="provider-select" aria-label="Alege playerul" title="Alege playerul">
-            <option value="3">Cinesrc</option>
+            <option value="3">Rioma</option>
             <option value="4">VidSrc</option>
             <option value="5">ScreenScape</option>
             <option value="6">2Embed</option>
@@ -774,7 +774,7 @@ const ENHANCER_PRESETS = {
 };
 
 const SERVERS = [
-  { id: 3, name: 'Cinesrc', note: 'Playerul Cinema Library, cu subtitrări și telecomandă.' },
+  { id: 3, name: 'Rioma', note: 'Playerul Cinema Library cu interfața EmbedHeaven și subtitrări automate.' },
   { id: 4, name: 'VidSrc', note: 'Player extern VidSrc; controalele sunt în iframe.' },
   { id: 5, name: 'ScreenScape', note: 'Player extern ScreenScape; controalele sunt în iframe.' },
   { id: 6, name: '2Embed', note: 'Player extern 2Embed; controalele sunt în iframe.' },
@@ -784,10 +784,27 @@ let cinesrcServerPickerOpen = new URLSearchParams(location.search).get('server-p
 
 /* Single source used by Rioma. */
 const serverUrlResolvers = {
-  3: (p) => p.type === 'movie'
-    ? cinesrcEmbedUrl(`https://cinesrc.st/embed/movie/${p.id}?autoplay=true&color=%23e50914${subtitleParam(p, 'sub')}`)
-    : cinesrcEmbedUrl(`https://cinesrc.st/embed/tv/${p.id}?season=${p.season}&episode=${p.episode}&autonext=true&autoplay=true&color=%23e50914${subtitleParam(p, 'sub')}`)
-  ,
+  3: (p) => {
+    // Rioma now uses the same EmbedHeaven player interface as Hailmi.
+    // Keep the product name Rioma; only the embedded playback engine changes.
+    const path = p.type === 'movie'
+      ? `/movie/${p.id}`
+      : `/tv/${p.id}/${p.season}/${p.episode}`;
+    const url = new URL(path, 'https://player.embedheaven.st');
+    url.searchParams.set('showServersTab', '1');
+    url.searchParams.set('color', 'E50914');
+    url.searchParams.set('autoplay', '1');
+    url.searchParams.set('autoSubs', '1');
+    url.searchParams.set('subLang', p.subtitle === 'en' ? 'en' : 'ro');
+    url.searchParams.set('episodeSelector', '1');
+    url.searchParams.set('nextEpisode', '1');
+    url.searchParams.set('autoplayNextEpisode', '0');
+    url.searchParams.set('skipIntro', '1');
+    if (resumeDecision === 'continue' && Number(state?.resumeAt) > 15) {
+      url.searchParams.set('startAt', String(Math.floor(Number(state.resumeAt))));
+    }
+    return url.toString();
+  },
   4: (p) => p.type === 'movie'
     ? `https://vidsrc.cc/v2/embed/movie/${p.id}?poster=true&autoPlay=false`
     : `https://vidsrc.cc/v2/embed/tv/${p.id}/${p.season}/${p.episode}?poster=true&autoPlay=false`,
@@ -834,7 +851,7 @@ function subtitleParam(p, key) {
   const language = p.subtitle === 'en' ? 'en' : 'ro';
   return `&${key}=${language}`;
 }
-function isExternalProvider() { return Number(state?.server) !== 3; }
+function isExternalProvider() { return true; }
 function resumeParam(p) {
   return Number.isFinite(p.resumeAt) && p.resumeAt > 15 ? `&startAt=${Math.floor(p.resumeAt)}` : '';
 }
@@ -1818,6 +1835,7 @@ function loadPlayer() {
   resumeDecisionAppliedToken = 0;
   const src = serverUrlResolvers[state.server](state);
   $('player-wrap')?.classList.toggle('external-provider', isExternalProvider());
+  $('player-wrap')?.classList.toggle('embedheaven-mode', Number(state?.server) === 3);
   const providerSelect = $('own-provider');
   if (providerSelect) providerSelect.value = String(state.server);
   $('own-server')?.toggleAttribute('hidden', isExternalProvider());
