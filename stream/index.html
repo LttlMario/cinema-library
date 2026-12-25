@@ -280,7 +280,7 @@
     #own-skip-intro[hidden] { display:none !important; }
     /* Floating intro action stays above the control bar instead of being covered. */
     .player-wrap .player-skip-intro {
-      position:absolute;right:18px;bottom:clamp(82px,11vw,104px);z-index:35;
+      position:absolute;right:18px;bottom:clamp(130px,15vw,160px);z-index:35;
       display:inline-flex;align-items:center;justify-content:center;gap:8px;
       min-height:42px;padding:0 16px;border:1px solid rgba(255,105,115,.75);
       border-radius:10px;background:linear-gradient(135deg,#f02b3a,#a90917);
@@ -293,10 +293,10 @@
     .player-wrap .player-skip-intro[hidden],
     .player-wrap.controls-idle .player-skip-intro {display:none!important}
     @media(max-width:560px){
-      .player-wrap .player-skip-intro{right:10px;bottom:76px;min-height:38px;padding:0 12px;font-size:11px}
+      .player-wrap .player-skip-intro{right:10px;bottom:100px;min-height:38px;padding:0 12px;font-size:11px}
     }
     .player-wrap:fullscreen .player-skip-intro,
-    .player-wrap:-webkit-full-screen .player-skip-intro{bottom:112px;right:24px}
+    .player-wrap:-webkit-full-screen .player-skip-intro{bottom:150px;right:24px}
     #own-timeline::-webkit-slider-runnable-track,#own-volume::-webkit-slider-runnable-track { height:4px; border-radius:999px; background:#555861; }
     #own-timeline::-webkit-slider-thumb,#own-volume::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:12px; height:12px; margin-top:-4px; border:2px solid #fff; border-radius:50%; background:var(--accent); box-shadow:0 1px 4px #0008; }
     #own-timeline::-moz-range-track,#own-volume::-moz-range-track { height:4px; border-radius:999px; background:#555861; }
