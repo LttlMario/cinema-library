@@ -3114,6 +3114,17 @@ async function goNextEpisode(isAutomatic = false) {
   state.season = next.season;
   state.episode = next.episode;
   state.resumeAt = 0;
+  // Persist the newly selected episode immediately, before any season metadata
+  // request, so returning to the catalogue cannot restore an older episode.
+  savePlaybackProgress();
+  try {
+    window.parent.postMessage({
+      type: 'cinema:episode-changed',
+      mediaType: state.type, id: String(state.id),
+      season: Number(state.season), episode: Number(state.episode),
+      title: state.title || ''
+    }, location.origin);
+  } catch {}
   if (seasonChanged) { $('season-select').value = state.season; await populateEpisodes(true); }
   else $('episode-select').value = state.episode;
   updateNextBtn();
