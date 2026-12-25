@@ -242,3 +242,274 @@ html.tv-mode .cinema-shell-header .mobile-nav-toggle,
 html.tv-mode .cinema-shell-header .nav-right {
   display: none !important;
 }
+
+
+/* ─────────────────────────────────────────────────────────────
+   Desktop application / wide-screen redesign.
+   The vertical navigation rail is reserved for Samsung TV mode.
+   Regular desktop and Electron windows use a full horizontal app bar.
+   ───────────────────────────────────────────────────────────── */
+@media (min-width: 861px) {
+  html:not(.tv-mode) .cinema-shell-header {
+    position: fixed !important;
+    inset: 0 0 auto 0 !important;
+    width: 100% !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    padding: 0 clamp(22px, 3.2vw, 54px) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: clamp(12px, 1.6vw, 26px) !important;
+    background: rgba(9, 11, 16, .92) !important;
+    border-bottom: 1px solid rgba(255,255,255,.075) !important;
+    box-shadow: 0 12px 38px rgba(0,0,0,.2) !important;
+    backdrop-filter: blur(24px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .logo {
+    flex: 0 0 auto !important;
+    font-size: clamp(1.2rem, 1.55vw, 1.55rem) !important;
+    letter-spacing: -.065em !important;
+    color: #f7f8fb !important;
+    text-shadow: 0 4px 24px rgba(240,68,82,.2) !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .logo::first-letter { color: #f04452; }
+  html:not(.tv-mode) .cinema-shell-header .mobile-nav-toggle { display: none !important; }
+  html:not(.tv-mode) .cinema-shell-header .nav-links {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: clamp(2px, .45vw, 8px) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .nav-link,
+  html:not(.tv-mode) .cinema-shell-header .library-nav-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    padding: 0 clamp(8px, .8vw, 13px) !important;
+    border: 1px solid transparent !important;
+    border-radius: 11px !important;
+    background: transparent !important;
+    color: rgba(235,239,247,.7) !important;
+    font-size: clamp(.72rem, .78vw, .84rem) !important;
+    font-weight: 700 !important;
+    letter-spacing: -.01em !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .nav-link:hover,
+  html:not(.tv-mode) .cinema-shell-header .library-nav-btn:hover {
+    color: #fff !important;
+    background: rgba(255,255,255,.065) !important;
+    border-color: rgba(255,255,255,.055) !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .nav-link.active,
+  html:not(.tv-mode) .cinema-shell-header #favorites-nav.active {
+    color: #fff !important;
+    background: linear-gradient(135deg,rgba(240,68,82,.2),rgba(240,68,82,.09)) !important;
+    border-color: rgba(240,68,82,.26) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .nav-link.active::after { display: none !important; }
+  html:not(.tv-mode) .cinema-shell-header .nav-dropdown {
+    position: relative !important;
+    width: auto !important;
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .nav-dropdown > .nav-link {
+    width: auto !important;
+    margin: 0 !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .nav-submenu {
+    top: calc(100% + 12px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    min-width: 220px !important;
+    padding: 8px !important;
+    border: 1px solid rgba(255,255,255,.1) !important;
+    border-radius: 15px !important;
+    background: rgba(17,21,30,.98) !important;
+    box-shadow: 0 24px 70px rgba(0,0,0,.55) !important;
+    backdrop-filter: blur(22px) !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .nav-submenu a {
+    padding: 10px 12px !important;
+    border-radius: 9px !important;
+    font-size: .83rem !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .search-wrap {
+    position: relative !important;
+    inset: auto !important;
+    width: clamp(150px, 15vw, 220px) !important;
+    min-width: 130px !important;
+    height: 42px !important;
+    margin: 0 0 0 4px !important;
+    flex: 0 1 220px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header .search-toggle {
+    display: none !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header #search {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 42px !important;
+    padding: 0 38px 0 14px !important;
+    border: 1px solid rgba(255,255,255,.1) !important;
+    border-radius: 12px !important;
+    background: rgba(255,255,255,.055) !important;
+    color: #f5f7fb !important;
+    font-size: .82rem !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header #search:focus {
+    border-color: rgba(240,68,82,.62) !important;
+    background: rgba(255,255,255,.075) !important;
+    box-shadow: 0 0 0 4px rgba(240,68,82,.1) !important;
+  }
+  html:not(.tv-mode) .cinema-shell-header #search-clear {
+    position: absolute !important;
+    top: 50% !important;
+    right: 10px !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    z-index: 5 !important;
+  }
+  html:not(.tv-mode) .cinema-shell-page > main {
+    width: min(100%, 1760px) !important;
+    margin: 0 auto !important;
+    padding: 2.2rem clamp(26px, 3.3vw, 58px) 4rem !important;
+  }
+  html:not(.tv-mode) #hero {
+    width: 100% !important;
+    height: clamp(420px, 39vw, 590px) !important;
+    min-height: 420px !important;
+    margin: 0 !important;
+    border-radius: 0 0 28px 28px !important;
+    overflow: hidden !important;
+    background: #11151e !important;
+  }
+  html:not(.tv-mode) #hero.empty { display: none !important; }
+  html:not(.tv-mode) #hero:not(.empty) .hero-bg::after {
+    background:
+      linear-gradient(90deg,rgba(7,9,14,.94) 0%,rgba(7,9,14,.74) 34%,rgba(7,9,14,.18) 72%,rgba(7,9,14,.28) 100%),
+      linear-gradient(0deg,#08090d 0%,transparent 46%) !important;
+  }
+  html:not(.tv-mode) #hero .hero-content {
+    left: clamp(34px, 6.2vw, 108px) !important;
+    bottom: clamp(56px, 7vw, 100px) !important;
+    width: min(650px, 52vw) !important;
+    max-width: 650px !important;
+  }
+  html:not(.tv-mode) #hero .hero-title {
+    max-width: 15ch !important;
+    font-size: clamp(2.6rem, 4.7vw, 5.2rem) !important;
+    line-height: .98 !important;
+    text-wrap: balance !important;
+  }
+  html:not(.tv-mode) #hero .hero-overview {
+    max-width: 56ch !important;
+    font-size: clamp(.92rem, 1.05vw, 1.08rem) !important;
+    line-height: 1.65 !important;
+  }
+  html:not(.tv-mode) #hero .hero-dots { right: clamp(30px, 4vw, 68px) !important; bottom: 32px !important; }
+  html:not(.tv-mode) #main { margin: 0 !important; padding: 1rem 0 4rem !important; }
+  html:not(.tv-mode) #rows-container .row {
+    max-width: 1760px !important;
+    margin: 0 auto clamp(30px, 3vw, 48px) !important;
+    padding-left: clamp(26px, 3.3vw, 58px) !important;
+  }
+  html:not(.tv-mode) #rows-container .row-head {
+    align-items: center !important;
+    gap: 12px !important;
+    margin-bottom: 4px !important;
+    padding-right: clamp(26px, 3.3vw, 58px) !important;
+  }
+  html:not(.tv-mode) #rows-container .row-title {
+    font-size: clamp(1.25rem, 1.6vw, 1.65rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -.045em !important;
+  }
+  html:not(.tv-mode) #rows-container .row-subtitle {
+    font-size: .78rem !important;
+    color: rgba(174,183,199,.7) !important;
+  }
+  html:not(.tv-mode) #rows-container .scroller {
+    gap: clamp(12px, 1.1vw, 18px) !important;
+    padding: 18px clamp(26px, 3.3vw, 58px) 24px 0 !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x proximity !important;
+  }
+  html:not(.tv-mode) #rows-container .card {
+    width: clamp(158px, 12.2vw, 218px) !important;
+    border: 1px solid rgba(255,255,255,.075) !important;
+    border-radius: 16px !important;
+    background: #121720 !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,.2) !important;
+    scroll-snap-align: start !important;
+  }
+  html:not(.tv-mode) #rows-container .card:hover {
+    transform: translateY(-6px) scale(1.025) !important;
+    border-color: rgba(240,68,82,.4) !important;
+    box-shadow: 0 24px 48px rgba(0,0,0,.48) !important;
+  }
+  html:not(.tv-mode) #rows-container .card-info {
+    opacity: 1 !important;
+    transform: none !important;
+    padding: 2.7rem .8rem .85rem !important;
+    background: linear-gradient(0deg,rgba(5,7,11,.98),rgba(5,7,11,.72) 56%,transparent) !important;
+  }
+  html:not(.tv-mode) #rows-container .card-info-title { font-size: .9rem !important; font-weight: 750 !important; }
+  html:not(.tv-mode) #rows-container .card-info-meta { font-size: .74rem !important; }
+  html:not(.tv-mode) #rows-container .card-badge {
+    top: 10px !important; left: 10px !important;
+    padding: 5px 8px !important; border-radius: 7px !important;
+    background: rgba(8,10,15,.82) !important; backdrop-filter: blur(8px);
+  }
+  html:not(.tv-mode) .cinema-shell-header .search-wrap.search-open input,
+  html:not(.tv-mode) .cinema-shell-header .search-wrap:focus-within input,
+  html:not(.tv-mode) .cinema-shell-header .search-wrap:hover input {
+    position: static !important;
+    left: auto !important; top: auto !important; transform: none !important;
+    width: 100% !important;
+  }
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+  html:not(.tv-mode) .cinema-shell-header { padding-inline: 18px !important; gap: 8px !important; }
+  html:not(.tv-mode) .cinema-shell-header .logo { font-size: 1.12rem !important; }
+  html:not(.tv-mode) .cinema-shell-header .nav-link,
+  html:not(.tv-mode) .cinema-shell-header .library-nav-btn { padding-inline: 6px !important; font-size: .7rem !important; }
+  html:not(.tv-mode) .cinema-shell-header .search-wrap { width: 145px !important; min-width: 110px !important; }
+}
+@media (min-width: 861px) and (max-width: 980px) {
+  html:not(.tv-mode) .cinema-shell-header .nav-link[data-nav="together"],
+  html:not(.tv-mode) .cinema-shell-header .nav-link[data-nav="tv"] { display: none !important; }
+}
