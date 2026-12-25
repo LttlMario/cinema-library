@@ -279,8 +279,14 @@
     #own-skip-intro:hover { filter:brightness(1.12); }
     #own-skip-intro[hidden] { display:none !important; }
     /* Floating intro action stays above the control bar instead of being covered. */
-    .player-wrap .player-skip-intro {
-      position:absolute;right:18px;bottom:clamp(130px,15vw,160px);z-index:35;
+    /* CineSRC renders its own white Skip Intro badge inside the cross-origin
+       iframe. Cover that badge area; Rioma's own action stays above the controls. */
+    .player-wrap.cinesrc-mode::after {
+      content:"";position:absolute;right:0;bottom:0;width:clamp(150px,19%,210px);
+      height:62px;background:#000;z-index:7;pointer-events:none;
+    }
+    .player-wrap.cinesrc-mode .player-skip-intro {
+      position:absolute;right:18px;bottom:clamp(76px,8.5vw,104px);z-index:35;
       display:inline-flex;align-items:center;justify-content:center;gap:8px;
       min-height:42px;padding:0 16px;border:1px solid rgba(255,105,115,.75);
       border-radius:10px;background:linear-gradient(135deg,#f02b3a,#a90917);
@@ -293,10 +299,11 @@
     .player-wrap .player-skip-intro[hidden],
     .player-wrap.controls-idle .player-skip-intro {display:none!important}
     @media(max-width:560px){
-      .player-wrap .player-skip-intro{right:10px;bottom:100px;min-height:38px;padding:0 12px;font-size:11px}
+      .player-wrap.cinesrc-mode .player-skip-intro{right:10px;bottom:72px;min-height:38px;padding:0 12px;font-size:11px}
+      .player-wrap.cinesrc-mode::after{width:142px;height:54px}
     }
-    .player-wrap:fullscreen .player-skip-intro,
-    .player-wrap:-webkit-full-screen .player-skip-intro{bottom:150px;right:24px}
+    .player-wrap.cinesrc-mode:fullscreen .player-skip-intro,
+    .player-wrap.cinesrc-mode:-webkit-full-screen .player-skip-intro{bottom:104px;right:24px}
     #own-timeline::-webkit-slider-runnable-track,#own-volume::-webkit-slider-runnable-track { height:4px; border-radius:999px; background:#555861; }
     #own-timeline::-webkit-slider-thumb,#own-volume::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:12px; height:12px; margin-top:-4px; border:2px solid #fff; border-radius:50%; background:var(--accent); box-shadow:0 1px 4px #0008; }
     #own-timeline::-moz-range-track,#own-volume::-moz-range-track { height:4px; border-radius:999px; background:#555861; }
@@ -1012,8 +1019,8 @@ function cinesrcEmbedUrl(raw) {
     url.searchParams.set('t', String(Math.floor(Number(state.resumeAt))));
     url.searchParams.set('continueprompt', 'false');
   }
-  // Rioma owns playback controls. Disable CineSRC's in-frame controls and
-  // automatic intro skipping so only the Rioma control bar is presented.
+  // Rioma owns playback controls and manual Skip Intro. The native CineSRC
+  // badge is masked in the parent shell; this button sends a seek via CineSRC API.
   // The viewer explicitly pressed "Redă" before this iframe is created.
   // Request audible autoplay first; browsers may still enforce their own policy.
   url.searchParams.set('controls', 'false');
@@ -2132,6 +2139,7 @@ function loadPlayer() {
   loadRiomaIntroData();
   $('player-wrap')?.classList.toggle('external-provider', isExternalProvider());
   $('player-wrap')?.classList.toggle('rioma-ui', Number(state?.server) === 3);
+  $('player-wrap')?.classList.toggle('cinesrc-mode', Number(state?.server) === 3);
   $('player-wrap')?.classList.remove('embedheaven-mode');
   const providerSelect = $('own-provider');
   if (providerSelect) providerSelect.value = String(state.server);
