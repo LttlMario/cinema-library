@@ -568,6 +568,162 @@
       .logo { font-size: 1.3rem; }
       .now-title { font-size: 0.85rem; }
     }
+
+    /* Rioma desktop control redesign — presentation only; playback/source logic unchanged. */
+    @media (min-width:561px) {
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls {
+        gap:9px;
+        padding:15px 18px 14px;
+        background:linear-gradient(180deg,rgba(8,9,13,.18) 0%,rgba(8,9,13,.78) 22%,rgba(8,9,13,.97) 100%);
+        border-top:1px solid rgba(255,255,255,.11);
+        box-shadow:0 -12px 34px rgba(0,0,0,.22);
+        backdrop-filter:blur(16px) saturate(135%);
+        -webkit-backdrop-filter:blur(16px) saturate(135%);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls button,
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls select {
+        min-height:40px;
+        padding:0 13px;
+        border:1px solid rgba(255,255,255,.14);
+        border-radius:11px;
+        background:linear-gradient(180deg,rgba(48,50,59,.94),rgba(25,27,34,.96));
+        color:#f7f7fa;
+        font:650 12px/1.1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+        letter-spacing:.01em;
+        box-shadow:0 3px 10px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.06);
+        transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls button:hover:not(:disabled),
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls select:hover:not(:disabled) {
+        background:linear-gradient(180deg,rgba(67,69,79,.98),rgba(35,37,45,.98));
+        border-color:rgba(255,255,255,.3);
+        box-shadow:0 5px 14px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.08);
+        transform:translateY(-1px);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls button:active:not(:disabled) {
+        transform:translateY(0) scale(.97);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls button:focus-visible,
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls select:focus-visible {
+        outline:2px solid #ff5964;
+        outline-offset:3px;
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-play {
+        width:44px;
+        min-width:44px;
+        min-height:44px;
+        padding:0;
+        border-color:#ff5360;
+        border-radius:14px;
+        background:linear-gradient(145deg,#ff4755,#c90818);
+        color:#fff;
+        font-size:17px;
+        box-shadow:0 5px 16px rgba(229,9,20,.28),inset 0 1px rgba(255,255,255,.22);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-play:hover:not(:disabled) {
+        background:linear-gradient(145deg,#ff6670,#e50914);
+        border-color:#ff7b83;
+        box-shadow:0 7px 20px rgba(229,9,20,.38);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-restart,
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-back10,
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-forward10,
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-captions,
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-fullscreen {
+        min-width:42px;
+        padding:0 10px;
+        font-size:13px;
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-skip-intro {
+        min-height:40px;
+        padding:0 15px;
+        border-color:rgba(255,83,96,.65);
+        background:linear-gradient(145deg,#e91d2b,#a90815);
+        color:#fff;
+        font-size:12px;
+        font-weight:750;
+        box-shadow:0 4px 12px rgba(229,9,20,.2);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-next {
+        border-color:rgba(255,83,96,.38);
+        background:rgba(116,20,29,.48);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-quality,
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-picture {
+        min-width:94px;
+        padding:0 30px 0 12px;
+        appearance:none;
+        background-image:linear-gradient(45deg,transparent 50%,#c7c9d0 50%),linear-gradient(135deg,#c7c9d0 50%,transparent 50%);
+        background-position:calc(100% - 15px) 17px,calc(100% - 10px) 17px;
+        background-size:5px 5px,5px 5px;
+        background-repeat:no-repeat;
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-time {
+        padding:0 5px;
+        color:rgba(245,246,250,.86);
+        font:600 12px/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+        font-variant-numeric:tabular-nums;
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-timeline {
+        height:5px;
+        margin:0 0 7px;
+        border:0;
+        border-radius:999px;
+        background:#4a4c55;
+        box-shadow:0 1px 3px rgba(0,0,0,.4);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-timeline::-webkit-slider-runnable-track {
+        height:5px;
+        border-radius:999px;
+        background:#4a4c55;
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-timeline::-webkit-slider-thumb {
+        width:14px;
+        height:14px;
+        margin-top:-4.5px;
+        border:2px solid #fff;
+        background:#e50914;
+        box-shadow:0 1px 6px rgba(0,0,0,.55);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-timeline::-moz-range-track {
+        height:5px;
+        border-radius:999px;
+        background:#4a4c55;
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-timeline::-moz-range-thumb {
+        width:11px;
+        height:11px;
+        border:2px solid #fff;
+        border-radius:50%;
+        background:#e50914;
+        box-shadow:0 1px 6px rgba(0,0,0,.55);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-volume {
+        accent-color:#e50914;
+      }
+    }
+    @media (max-width:560px) {
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls {
+        gap:6px;
+        padding:10px 9px 9px;
+        background:linear-gradient(180deg,rgba(8,9,13,.15),rgba(8,9,13,.97) 38%);
+        border-top:1px solid rgba(255,255,255,.1);
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls button,
+      body:not(.tv-mode) .player-wrap:not(.external-provider) .custom-controls select {
+        min-height:36px;
+        border-radius:10px;
+        font-weight:650;
+      }
+      body:not(.tv-mode) .player-wrap:not(.external-provider) #own-play {
+        width:40px;
+        min-width:40px;
+        min-height:40px;
+        border-radius:12px;
+        background:linear-gradient(145deg,#ff4755,#c90818);
+        color:#fff;
+      }
+    }
   </style>
 </head>
 <body>
