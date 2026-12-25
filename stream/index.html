@@ -931,7 +931,7 @@ const ENHANCER_PRESETS = {
 };
 
 const SERVERS = [
-  { id: 3, name: 'Rioma', note: 'Playerul Cinema Library bazat pe CineSRC, cu interfață proprie.' },
+  { id: 3, name: 'Rioma', note: 'Playerul Rioma cu interfață și comenzi Cinema Library.' },
   { id: 4, name: 'VidSrc', note: 'Player extern VidSrc; controalele sunt în iframe.' },
   { id: 5, name: 'ScreenScape', note: 'Player extern ScreenScape; controalele sunt în iframe.' },
   { id: 6, name: '2Embed', note: 'Player extern 2Embed; controalele sunt în iframe.' },
@@ -1308,7 +1308,7 @@ function enableCinesrcAudioFromGesture() {
   if (slider) slider.value = String(volume);
 
   const audioDiagnosticToken = playerLoadToken;
-  toast('Rioma: activez sunetul și verific volumul CineSRC…');
+  toast('Rioma: activez sunetul și verific volumul…');
   window.setTimeout(() => {
     if (playerLoadToken !== audioDiagnosticToken || Number(state?.server) !== 3) return;
     ownCommand('getMuted');
@@ -2344,14 +2344,14 @@ window.addEventListener('message', event => {
     if (command === 'getMuted') {
       ownMuted = Boolean(result);
       updateOwnControls(true);
-      toast(ownMuted ? 'Diagnostic audio: playerul CineSRC este MUT.' : 'Diagnostic audio: playerul CineSRC este DEZACTIVAT MUT.');
+      toast(ownMuted ? 'Diagnostic audio: Rioma este MUT.' : 'Diagnostic audio: sunetul Rioma este activ.');
     } else if (command === 'getVolume') {
       const volume = Number(result);
       if (Number.isFinite(volume)) {
         $('own-volume').value = String(volume);
-        toast(`Diagnostic audio: volum CineSRC ${Math.round(volume * 100)}%.`);
+        toast(`Diagnostic audio: volum Rioma ${Math.round(volume * 100)}%.`);
       } else {
-        toast('Diagnostic audio: CineSRC nu a returnat nivelul volumului.');
+        toast('Diagnostic audio: Rioma nu a returnat nivelul volumului.');
       }
     }
     return;
