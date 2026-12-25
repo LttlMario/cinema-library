@@ -2658,12 +2658,23 @@ function closeRiomaOverlay() {
   startHeroTimer();
   if (frame) frame.src = 'about:blank';
   if (reopenPopupAfterPlayer && lastPlaybackSelection?.item) {
-    const restore = lastPlaybackSelection;
+    const restore = { ...lastPlaybackSelection };
+    // Prefer the newest saved episode for this series over the stale episode
+    // that may have been selected when the player was first opened.
+    if (mediaOf(restore.item) === 'tv') {
+      const latest = libraryRead(LIBRARY_KEYS.progress)
+        .filter(entry => libraryKey(entry) === libraryKey(restore.item))
+        .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))[0];
+      if (latest) {
+        restore.season = Number(latest.season) || restore.season || 1;
+        restore.episode = Number(latest.episode) || restore.episode || 1;
+      }
+    }
     reopenPopupAfterPlayer = false;
     window.setTimeout(async () => {
       try {
         await openModal(restore.item);
-        if (restore.item.media_type === 'tv') {
+        if (mediaOf(restore.item) === 'tv') {
           if ($('season-select')) $('season-select').value = String(restore.season);
           await updateEpisodes(restore.item.id);
           if ($('episode-select')) $('episode-select').value = String(restore.episode);
@@ -2738,6 +2749,24 @@ function openRiomaOverlay(url) {
 window.addEventListener('message', event => {
   const frame = $('rioma-overlay-frame');
   if (event.data?.type === 'rioma:close' && frame) closeRiomaOverlay();
+  if (event.data?.type === 'cinema:episode-changed') {
+    const changed = event.data;
+    if (changed.mediaType === 'tv' && currentModalItem &&
+        String(currentModalItem.id) === String(changed.id)) {
+      const season = Number(changed.season) || 1;
+      const episode = Number(changed.episode) || 1;
+      // Keep the catalogue's return target in sync with the episode selected
+      // inside the player; otherwise reopening the title popup restores the
+      // episode that was selected before playback started.
+      lastPlaybackSelection = {
+        item: { ...currentModalItem }, season, episode,
+        provider: Number(localStorage.getItem(MODAL_PROVIDER_KEY) || 3)
+      };
+      libraryUpsert(LIBRARY_KEYS.progress, currentModalItem, {
+        season, episode, progressSeconds: 0
+      });
+    }
+  }
   if (event.data?.type === 'cinema:remote-key') {
     const key = String(event.data.key || '');
     handleRiomaCursorKey(key);
