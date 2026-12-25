@@ -854,8 +854,8 @@
             <h2>Mai vizionezi?</h2>
             <p>Playerul a fost inactiv timp de două ore.</p>
             <div class="watch-check-actions">
-              <button class="watch-check-continue" id="watch-check-continue" type="button">Da, continuă</button>
-              <button class="watch-check-stop" id="watch-check-stop" type="button">Mă opresc</button>
+              <button class="watch-check-continue" id="watch-check-continue" type="button">Da, mă uit</button>
+              <button class="watch-check-stop" id="watch-check-stop" type="button">Nu, nu mă mai uit</button>
             </div>
           </div>
         </div>
@@ -1643,9 +1643,14 @@ function closeWatchCheck(continueWatching) {
     ownPaused = false;
     requestProviderPlay(playerLoadToken);
     showOwnControls();
+    // A confirmation starts a fresh two-hour inactivity window.
+    armWatchCheckTimer();
   } else {
     stopWatchCheckTimer();
-    returnToPopupFromPlayer();
+    persistCurrentPlayback();
+    // "Nu" means leave the player and return to the movie catalogue,
+    // not to the previous title popup or browser history entry.
+    location.href = HOME_URL;
   }
 }
 function setupWatchCheck() {
