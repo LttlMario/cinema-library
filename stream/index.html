@@ -278,6 +278,25 @@
     #own-skip-intro { border-color:var(--accent-h); background:var(--accent); color:#fff; font-weight:800; }
     #own-skip-intro:hover { filter:brightness(1.12); }
     #own-skip-intro[hidden] { display:none !important; }
+    /* Floating intro action stays above the control bar instead of being covered. */
+    .player-wrap .player-skip-intro {
+      position:absolute;right:18px;bottom:clamp(82px,11vw,104px);z-index:35;
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      min-height:42px;padding:0 16px;border:1px solid rgba(255,105,115,.75);
+      border-radius:10px;background:linear-gradient(135deg,#f02b3a,#a90917);
+      color:#fff;font:750 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+      box-shadow:0 8px 26px rgba(0,0,0,.45),0 3px 14px rgba(229,9,20,.25);
+      cursor:pointer;pointer-events:auto;transition:transform .16s ease,filter .16s ease;
+    }
+    .player-wrap .player-skip-intro:hover {filter:brightness(1.12);transform:translateY(-2px)}
+    .player-wrap .player-skip-intro:focus-visible {outline:3px solid #fff;outline-offset:3px}
+    .player-wrap .player-skip-intro[hidden],
+    .player-wrap.controls-idle .player-skip-intro {display:none!important}
+    @media(max-width:560px){
+      .player-wrap .player-skip-intro{right:10px;bottom:76px;min-height:38px;padding:0 12px;font-size:11px}
+    }
+    .player-wrap:fullscreen .player-skip-intro,
+    .player-wrap:-webkit-full-screen .player-skip-intro{bottom:112px;right:24px}
     #own-timeline::-webkit-slider-runnable-track,#own-volume::-webkit-slider-runnable-track { height:4px; border-radius:999px; background:#555861; }
     #own-timeline::-webkit-slider-thumb,#own-volume::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:12px; height:12px; margin-top:-4px; border:2px solid #fff; border-radius:50%; background:var(--accent); box-shadow:0 1px 4px #0008; }
     #own-timeline::-moz-range-track,#own-volume::-moz-range-track { height:4px; border-radius:999px; background:#555861; }
@@ -760,12 +779,12 @@
           <button id="own-server" type="button" aria-label="Alege serverul Rioma" title="Alege serverul Rioma">▣ Server</button>
         </div>
         <div class="subtitle-layer" id="subtitle-layer" hidden><span class="subtitle-text" id="subtitle-text"></span></div>
+        <button id="own-skip-intro" class="player-skip-intro" type="button" aria-label="Sari peste intro" title="Sari peste intro" hidden>⏭ Sari peste intro</button>
         <div class="custom-controls" id="custom-controls" aria-label="Controale Rioma">
           <button id="own-play" type="button" aria-label="Redare">▶</button>
           <button id="own-restart" type="button" aria-label="Pornește de la început">↺</button>
           <button id="own-back10" type="button" aria-label="Înapoi 10 secunde">↶10</button>
           <button id="own-forward10" type="button" aria-label="Înainte 10 secunde">10↷</button>
-          <button id="own-skip-intro" type="button" aria-label="Sari peste intro" title="Sari peste intro" hidden>⏭ Intro</button>
           <input id="own-timeline" type="range" min="0" max="100" value="0" step="0.1" aria-label="Poziție redare">
           <span id="own-time">0:00 / 0:00</span>
           <div class="player-setting" id="quality-setting">
@@ -1210,13 +1229,23 @@ function updateRiomaSkipIntro() {
   button.title = `Sari peste intro: avansează cu ${RIOMA_INTRO_SKIP_SECONDS} secunde`;
 }
 function skipRiomaIntro() {
-  if (riomaIntroSkippedForLoad || Number(state?.server) !== 3 || state?.type !== 'tv') return;
+  if (riomaIntroSkippedForLoad || Number(state?.server) !== 3 || state?.type !== 'tv' || !providerReady) return;
   const current = getSubtitlePlaybackTime();
-  const target = Math.min(ownDuration || Infinity, current + RIOMA_INTRO_SKIP_SECONDS);
+  const duration = Number(ownDuration);
+  const target = Number.isFinite(duration) && duration > 0
+    ? Math.min(duration, current + RIOMA_INTRO_SKIP_SECONDS)
+    : current + RIOMA_INTRO_SKIP_SECONDS;
   if (!Number.isFinite(target) || target <= current) return;
+  // Use the same provider seek command as the timeline, and only dismiss
+  // the button after the command has been dispatched.
+  const dispatched = ownCommand('seek', [target]);
+  if (!dispatched) {
+    toast('Nu am putut să sar peste intro. Încearcă din nou.');
+    return;
+  }
   riomaIntroSkippedForLoad = true;
-  ownCommand('seek', [target]);
   $('own-skip-intro').hidden = true;
+  updateOwnControls(true);
   showOwnControls();
   toast('Intro omis · +90 secunde');
 }
