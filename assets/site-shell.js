@@ -307,6 +307,17 @@
   // The home page uses the same injected rail, so its dropdowns and watchlist
   // must receive handlers too (the old code only wired secondary pages).
   if (isHome) {
+    const homeMobileToggle = document.getElementById('home-mobile-menu');
+    const homeNav = document.getElementById('home-nav');
+    homeMobileToggle?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const open = homeNav?.classList.toggle('mobile-open');
+      homeMobileToggle.setAttribute('aria-expanded', String(Boolean(open)));
+    });
+    homeNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      homeNav.classList.remove('mobile-open');
+      homeMobileToggle?.setAttribute('aria-expanded', 'false');
+    }));
     document.getElementById('favorites-nav')?.addEventListener('click', () => { location.href = appUrl('index.html#favorites'); });
     document.querySelectorAll('[data-shell-menu]').forEach((button) => {
       if (button.dataset.bound) return;
