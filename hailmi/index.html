@@ -810,7 +810,7 @@ const serverUrlResolvers = {
     // Native EmbedHeaven UI; Hailmi controls remain as a modular extension layer.
     url.searchParams.set('showServersTab', '1');
     url.searchParams.set('color', 'E50914');
-    url.searchParams.set('autoplay', '1');
+    url.searchParams.set('autoplay', hasResumeAvailable() && !resumeDecision ? '0' : '1');
     url.searchParams.set('autoSubs', '1');
     url.searchParams.set('subLang', p.subtitle === 'en' ? 'en' : 'ro');
     url.searchParams.set('episodeSelector', '1');
@@ -1031,37 +1031,10 @@ let endRecommendationsShownForToken = 0;
 let recommendationAbortController = null;
 const OWN_QUALITY_KEY = 'hailmi_player_quality_v1';
 const OWN_PICTURE_KEY = 'hailmi_player_picture_v1';
-// Intro ranges are keyed by TMDB ID, season and episode. Add entries only
-// when the exact intro interval has been verified for that episode.
-const RIOMA_INTRO_MARKERS = Object.freeze({
-  // "tv-1396-s1-e1": { start: 72, end: 96 }
-});
-let riomaIntroSkippedForLoad = false;
-function riomaIntroMarkerKey() {
-  if (!state || state.type !== 'tv') return '';
-  return `tv-${state.id}-s${state.season}-e${state.episode}`;
-}
-function updateRiomaSkipIntro() {
-  const button = $('own-skip-intro');
-  if (!button) return;
-  const marker = RIOMA_INTRO_MARKERS[riomaIntroMarkerKey()];
-  const inIntro = Boolean(
-    state?.server === 3 && marker &&
-    Number.isFinite(marker.start) && Number.isFinite(marker.end) &&
-    marker.end > marker.start &&
-    ownCurrentTime >= marker.start && ownCurrentTime < marker.end &&
-    !riomaIntroSkippedForLoad && !ownPaused
-  );
-  button.hidden = !inIntro;
-}
-function skipRiomaIntro() {
-  const marker = RIOMA_INTRO_MARKERS[riomaIntroMarkerKey()];
-  if (!marker || riomaIntroSkippedForLoad || state?.server !== 3) return;
-  riomaIntroSkippedForLoad = true;
-  ownCommand('seek', [marker.end]);
-  $('own-skip-intro').hidden = true;
-  showOwnControls();
-}
+// EmbedHeaven owns the only Skip Intro control in Hailmi. Do not create
+// a second parent-page button or guess episode-specific timestamps.
+function updateRiomaSkipIntro() {}
+function skipRiomaIntro() {}
 
 function ownCommand(command, args = []) {
   const targetOrigin = getProviderCommandOrigin();
@@ -1878,6 +1851,7 @@ function loadPlayer() {
   resumePlayerReady = false;
   resumeDecisionAppliedToken = 0;
   const src = serverUrlResolvers[state.server](state);
+  resumePromptShown = false;
   providerCommandOrigin = Number(state.server) === 3 ? 'https://cinesrc.st' : '';
   providerCommandProtocol = Number(state.server) === 3 ? 'cinesrc-compatible' : '';
   vipProviderMessageCount = 0;
@@ -1920,6 +1894,8 @@ function loadPlayer() {
       // The iframe load event only confirms that the embed document loaded.
       // It does not prove that Hailmi can control the media inside it.
       providerReady = true;
+      resumePlayerReady = true;
+      if (resumeDecision) applyResumeDecision();
       clearTimeout(providerReadyFallbackTimer);
       loader.classList.add('hide');
       loader.setAttribute('aria-hidden', 'true');
@@ -1940,6 +1916,7 @@ function loadPlayer() {
   frame.onerror = fail;
   // Use replace so iframe loads don't pollute the browser history stack
   frame.src = src;
+  if (hasResumeAvailable() && !resumeDecision) prepareResumeChoice();
   // Stop the previous cross-origin document before replacing it. Samsung's
   // WebView can otherwise keep the old provider's network/media pipeline
   // alive for a while, causing periodic freezes when switching servers or
@@ -2052,19 +2029,41 @@ function chooseResumeDecision(decision) {
   $('resume-prompt').hidden = true;
   ownPaused = true;
   playbackIntent = true;
+  if (Number(state?.server) === 7) {
+    loadPlayer();
+    return;
+  }
   if (resumePlayerReady) applyResumeDecision();
 }
 
 function applyResumeDecision() {
-  if (!resumePlayerReady || !resumeDecision || resumeDecisionAppliedToken === playerLoadToken) return;
-  resumeDecisionAppliedToken = playerLoadToken;
+  if (!resumeDecision || resumeDecisionAppliedToken === playerLoadToken) return;
   const target = resumeDecision === 'continue' ? Math.max(0, Number(state.resumeAt) || 0) : 0;
   state.resumePromptEligible = false;
   if (resumeDecision === 'restart') {
     state.resumeAt = 0;
     clearPlaybackProgress();
   }
-  ownCommand('seek', [target]);
+  if (Number(state?.server) === 7) {
+    // EmbedHeaven does not document parent-side seek commands. Recreate its
+    // iframe with the saved offset rather than pretending a postMessage seek worked.
+    let loadedStartAt = 0;
+    try { loadedStartAt = Number(new URL($('player')?.src || location.href).searchParams.get('startAt')) || 0; } catch {}
+    if (Math.abs(loadedStartAt - target) > 2) {
+      loadPlayer();
+      return;
+    }
+    resumeDecisionAppliedToken = playerLoadToken;
+    ownPaused = false;
+    playbackIntent = true;
+    return;
+  }
+  if (!resumePlayerReady) return;
+  if (!ownCommand('seek', [target])) {
+    toast('Sursa video nu a confirmat reluarea poziției.');
+    return;
+  }
+  resumeDecisionAppliedToken = playerLoadToken;
   ownPaused = false;
   playbackIntent = true;
   requestProviderPlay(playerLoadToken);
