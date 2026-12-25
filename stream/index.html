@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="../assets/icons/cinema-library-favicon.png" type="image/png">
   <link rel="stylesheet" href="../assets/cinematic-premium.css?v=20261222-1">
-  <link rel="stylesheet" href="../assets/rioma-player-ui.css?v=20261225-1">
+  <link rel="stylesheet" href="../assets/rioma-player-ui.css?v=20261225-2">
   <link rel="manifest" href="../manifest.webmanifest">
   <meta name="theme-color" content="#0a0a0d">
 
@@ -757,7 +757,7 @@
             <option value="6">2Embed</option>
             <option value="7">VipStreamMovies</option>
           </select>
-          <button id="own-server" type="button" aria-label="Alege serverul Cinesrc" title="Alege serverul Cinesrc">▣ Server</button>
+          <button id="own-server" type="button" aria-label="Alege serverul Rioma" title="Alege serverul Rioma">▣ Server</button>
         </div>
         <div class="subtitle-layer" id="subtitle-layer" hidden><span class="subtitle-text" id="subtitle-text"></span></div>
         <div class="custom-controls" id="custom-controls" aria-label="Controale Rioma">
@@ -1849,7 +1849,7 @@ function openCinesrcServerPicker() {
   cinesrcServerPickerOpen = true;
   $('own-server')?.setAttribute('aria-expanded', 'true');
   loadPlayer();
-  toast('Selectează serverul din meniul Cinesrc.');
+  toast('Selectează serverul din meniul Rioma.');
 }
 function closeCinesrcServerPicker(sourceId) {
   if (sourceId) {
@@ -1859,7 +1859,7 @@ function closeCinesrcServerPicker(sourceId) {
   cinesrcServerPickerOpen = false;
   $('own-server')?.setAttribute('aria-expanded', 'false');
   loadPlayer();
-  toast(sourceId ? `Server Cinesrc selectat: ${sourceId}` : 'Selectorul de servere a fost închis.');
+  toast(sourceId ? `Server Rioma selectat: ${sourceId}` : 'Selectorul de servere a fost închis.');
 }
 
 /* ─── PARAMS ─── */
@@ -1975,7 +1975,7 @@ function loadPlayer() {
   resumeDecisionAppliedToken = 0;
   const src = serverUrlResolvers[state.server](state);
   $('player-wrap')?.classList.toggle('external-provider', isExternalProvider());
-  $('player-wrap')?.classList.toggle('rioma-ui', Number(serverId) === 3);
+  $('player-wrap')?.classList.toggle('rioma-ui', Number(state?.server) === 3);
   $('player-wrap')?.classList.remove('embedheaven-mode');
   const providerSelect = $('own-provider');
   if (providerSelect) providerSelect.value = String(state.server);
@@ -2360,7 +2360,7 @@ window.addEventListener('message', event => {
     const sourceId = payload.sourceId ?? message.sourceId ?? payload.source ?? message.source;
     if (sourceId !== undefined && sourceId !== null && String(sourceId)) {
       try { localStorage.setItem('cinemalibrary_cinesrc_lastserver_v1', String(sourceId)); } catch {}
-      $('own-server')?.setAttribute('title', `Server Cinesrc: ${sourceId}`);
+      $('own-server')?.setAttribute('title', `Server Rioma: ${sourceId}`);
     }
   } else if (eventType === 'cinesrc:nextepisode') {
     // CineSrc can advance internally when the outro is detected. Keep Rioma's
@@ -2585,7 +2585,7 @@ function handleProviderError(payload = {}) {
 
 function updateTitleBar() {
   const base = state.title || (state.type === 'movie' ? 'Film' : 'Serial');
-  const playerName = SERVERS.find(item => item.id === Number(state?.server))?.name || 'Cinesrc';
+  const playerName = SERVERS.find(item => item.id === Number(state?.server))?.name || 'Rioma';
   $('now-title').innerHTML = state.type === 'tv'
     ? `${esc(base)} <span class="ep-tag">· S${state.season} E${state.episode}</span><span class="player-tag">· ${esc(playerName)}</span>`
     : `${esc(base)} <span class="player-tag">· ${esc(playerName)}</span>`;
