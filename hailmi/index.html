@@ -1785,7 +1785,7 @@ function loadPlayer() {
   const nextProgressKey = progressIdentity();
   // Preserve the current position only while the loaded title/episode is
   // unchanged. Episode changes save the old key before mutating state.
-  if (loadedProgressKey && loadedProgressKey === nextProgressKey) persistCurrentPlayback();
+  if (loadedProgressKey && loadedProgressKey === nextProgressKey && resumeDecision !== 'restart') persistCurrentPlayback();
   loadedProgressKey = nextProgressKey;
   attemptedServers.add(state.server);
   subtitleAutoToken += 1;
