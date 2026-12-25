@@ -17,6 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="../assets/icons/cinema-library-favicon.png" type="image/png">
   <link rel="stylesheet" href="../assets/cinematic-premium.css?v=20261222-1">
+  <link rel="stylesheet" href="../assets/rioma-player-ui.css?v=20261225-1">
   <link rel="manifest" href="../manifest.webmanifest">
   <meta name="theme-color" content="#0a0a0d">
 
@@ -930,7 +931,7 @@ const ENHANCER_PRESETS = {
 };
 
 const SERVERS = [
-  { id: 3, name: 'Rioma', note: 'Playerul Cinema Library cu interfața EmbedHeaven și subtitrări automate.' },
+  { id: 3, name: 'Rioma', note: 'Playerul Cinema Library bazat pe CineSRC, cu interfață proprie.' },
   { id: 4, name: 'VidSrc', note: 'Player extern VidSrc; controalele sunt în iframe.' },
   { id: 5, name: 'ScreenScape', note: 'Player extern ScreenScape; controalele sunt în iframe.' },
   { id: 6, name: '2Embed', note: 'Player extern 2Embed; controalele sunt în iframe.' },
@@ -1974,6 +1975,7 @@ function loadPlayer() {
   resumeDecisionAppliedToken = 0;
   const src = serverUrlResolvers[state.server](state);
   $('player-wrap')?.classList.toggle('external-provider', isExternalProvider());
+  $('player-wrap')?.classList.toggle('rioma-ui', Number(serverId) === 3);
   $('player-wrap')?.classList.remove('embedheaven-mode');
   const providerSelect = $('own-provider');
   if (providerSelect) providerSelect.value = String(state.server);

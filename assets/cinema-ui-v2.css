@@ -1,0 +1,268 @@
+/* Cinema Library UI v2 — shared desktop/web visual layer.
+   Keeps page behavior and the Samsung TV navigation model intact. */
+:root{
+  --cl2-bg:#090b10;--cl2-panel:#121722;--cl2-panel-raised:#171e2b;
+  --cl2-line:rgba(255,255,255,.095);--cl2-text:#f4f6fb;--cl2-muted:#a1a9b8;
+  --cl2-red:#e50914;--cl2-red-hi:#ff3948;--cl2-radius:14px;
+}
+html:not(.tv-mode),body.cinema-shell-page{
+  background:var(--cl2-bg);
+}
+button,a,input,select,textarea{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--cl2-red-hi)!important;outline-offset:3px!important;
+}
+
+/* One consistent navigation language across the home page and shared shell. */
+#header,.cinema-shell-header{
+  box-sizing:border-box!important;
+  background:rgba(9,11,16,.96)!important;
+  border-bottom:1px solid var(--cl2-line)!important;
+  box-shadow:0 8px 30px rgba(0,0,0,.22)!important;
+  backdrop-filter:blur(20px) saturate(140%)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(140%)!important;
+}
+#header .logo,.cinema-shell-header .logo{
+  color:var(--cl2-text)!important;text-shadow:none!important;
+  font-weight:850!important;letter-spacing:-.055em!important;
+}
+#header .logo::after{content:none!important}
+#header .nav-links,.cinema-shell-header .nav-links{
+  display:flex!important;align-items:center!important;
+  flex-wrap:nowrap!important;min-width:0!important;
+}
+#header .nav-link,#header .library-nav-btn,
+.cinema-shell-header .nav-link,.cinema-shell-header .library-nav-btn{
+  box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:max-content!important;
+  min-height:38px!important;height:38px!important;max-height:38px!important;
+  margin:0!important;padding:0 10px!important;
+  border:1px solid transparent!important;border-radius:10px!important;
+  background:transparent!important;color:rgba(244,246,251,.76)!important;
+  font-size:12px!important;font-weight:680!important;line-height:1!important;
+  letter-spacing:0!important;white-space:nowrap!important;
+  box-shadow:none!important;
+}
+#header .nav-link:hover,#header .library-nav-btn:hover,
+.cinema-shell-header .nav-link:hover,.cinema-shell-header .library-nav-btn:hover{
+  color:#fff!important;background:rgba(255,255,255,.065)!important;
+  border-color:rgba(255,255,255,.06)!important;
+}
+#header .nav-link.active,#header .nav-link[data-nav="home"],
+#header #favorites-nav.active,.cinema-shell-header .nav-link.active,
+.cinema-shell-header #favorites-nav.active{
+  color:#fff!important;
+  background:linear-gradient(135deg,rgba(229,9,20,.95),rgba(174,8,18,.95))!important;
+  border-color:rgba(255,92,103,.34)!important;
+  box-shadow:0 5px 16px rgba(229,9,20,.2)!important;
+}
+#header .nav-link.active::after,.cinema-shell-header .nav-link.active::after{display:none!important}
+#header .nav-dropdown,.cinema-shell-header .nav-dropdown{
+  width:auto!important;min-width:0!important;margin:0!important;flex:0 0 auto!important;
+}
+#header .nav-dropdown>.nav-link,.cinema-shell-header .nav-dropdown>.nav-link{
+  width:auto!important;margin:0!important;
+}
+#header .nav-submenu,.cinema-shell-header .nav-submenu{
+  top:calc(100% + 9px)!important;left:50%!important;
+  min-width:205px!important;padding:7px!important;
+  transform:translateX(-50%)!important;
+  border:1px solid var(--cl2-line)!important;border-radius:13px!important;
+  background:rgba(18,23,34,.98)!important;
+  box-shadow:0 20px 55px rgba(0,0,0,.48)!important;
+  backdrop-filter:blur(18px)!important;
+}
+#header .nav-submenu a,.cinema-shell-header .nav-submenu a{
+  padding:10px 12px!important;border-radius:9px!important;
+  color:var(--cl2-text)!important;font-size:12px!important;
+}
+#header .nav-submenu a:hover,.cinema-shell-header .nav-submenu a:hover{
+  background:rgba(255,255,255,.07)!important;
+}
+#header .search-toggle,.cinema-shell-header .search-toggle{
+  width:38px!important;min-width:38px!important;height:38px!important;
+  margin:0!important;padding:0!important;border-radius:10px!important;
+  color:var(--cl2-text)!important;
+}
+#header #search,.cinema-shell-header #search{
+  border:1px solid var(--cl2-line)!important;border-radius:11px!important;
+  background:#141a25!important;color:var(--cl2-text)!important;
+}
+#header .contribute-btn,.cinema-shell-header .contribute-btn{
+  min-height:38px!important;padding:0 12px!important;border-radius:10px!important;
+  font-size:12px!important;font-weight:750!important;
+}
+#header #favorites-nav,.cinema-shell-header #favorites-nav{
+  padding-inline:11px!important;
+}
+
+/* Full-width desktop: a single calm, aligned navigation row. */
+@media(min-width:1181px){
+  #header{height:74px!important;min-height:74px!important;padding:0 clamp(22px,3vw,48px)!important;gap:clamp(12px,1.5vw,22px)!important;flex-wrap:nowrap!important}
+  #header>.logo{flex:0 0 auto!important;font-size:1.48rem!important}
+  #header>.nav-links{flex:1 1 auto!important;gap:clamp(2px,.45vw,7px)!important;overflow:visible!important}
+  #header>.nav-right{flex:0 0 auto!important;margin-left:auto!important;gap:8px!important}
+  .cinema-shell-header{height:74px!important;min-height:74px!important;padding:0 clamp(22px,3vw,48px)!important;gap:clamp(10px,1.3vw,20px)!important;flex-wrap:nowrap!important}
+  .cinema-shell-header>.logo{flex:0 0 auto!important;font-size:1.4rem!important}
+  .cinema-shell-header>.nav-links{flex:1 1 auto!important;gap:2px!important;overflow:visible!important}
+  .cinema-shell-header .nav-link,.cinema-shell-header .library-nav-btn{font-size:12px!important;padding-inline:8px!important}
+}
+/* Mid-size desktop app windows: brand/actions on row one, every nav item on row two.
+   This avoids truncating or silently hiding links when the window is narrower. */
+@media(min-width:861px) and (max-width:1180px){
+  #header{
+    height:104px!important;min-height:104px!important;padding:8px 20px 7px!important;
+    display:flex!important;flex-wrap:wrap!important;align-content:center!important;
+    align-items:center!important;gap:3px 12px!important;
+  }
+  #header>.logo{order:1!important;flex:0 0 auto!important;font-size:1.34rem!important}
+  #header>.nav-right{order:2!important;flex:0 0 auto!important;margin-left:auto!important;gap:8px!important}
+  #header>.nav-links{
+    order:3!important;flex:1 0 100%!important;width:100%!important;height:40px!important;
+    justify-content:center!important;gap:clamp(1px,.35vw,5px)!important;
+    overflow:visible!important;
+  }
+  #header .nav-link,#header .library-nav-btn,#header .nav-dropdown>.nav-link{
+    min-height:36px!important;height:36px!important;max-height:36px!important;
+    padding-inline:clamp(5px,.65vw,9px)!important;font-size:11px!important;
+  }
+  .cinema-shell-header{
+    height:104px!important;min-height:104px!important;padding:8px 20px 7px!important;
+    display:flex!important;flex-wrap:wrap!important;align-content:center!important;
+    align-items:center!important;gap:3px 12px!important;
+  }
+  .cinema-shell-header>.logo{order:1!important;flex:0 0 auto!important;font-size:1.3rem!important}
+  .cinema-shell-header>.home-mobile-menu{display:none!important}
+  .cinema-shell-header>.nav-links{
+    order:3!important;flex:1 0 100%!important;width:100%!important;height:40px!important;
+    justify-content:center!important;gap:clamp(1px,.3vw,4px)!important;overflow:visible!important;
+  }
+  .cinema-shell-header .nav-link,.cinema-shell-header .library-nav-btn{
+    min-height:36px!important;height:36px!important;padding-inline:clamp(5px,.6vw,8px)!important;
+    font-size:11px!important;
+  }
+  .cinema-shell-header #search-wrap{width:38px!important;min-width:38px!important;height:38px!important;flex:0 0 38px!important;margin:0!important}
+  .cinema-shell-header #search-toggle{display:grid!important;width:38px!important;height:38px!important}
+  #hero{margin-top:104px!important}
+  body.cinema-shell-page{padding-top:104px!important}
+}
+/* Keep every navigation item available at mid desktop widths. */
+@media(min-width:861px) and (max-width:980px){
+  .cinema-shell-header .nav-link[data-nav="together"],
+  .cinema-shell-header .nav-link[data-nav="tv"]{display:inline-flex!important}
+}
+@media(min-width:861px){
+  #hero{width:100%!important}
+  #hero,#main,#search-results-section,.site-footer{margin-left:0!important}
+  #header .nav-links,.cinema-shell-header .nav-links{white-space:nowrap!important}
+}
+/* Mobile/tablet: compact header with a clear expandable menu. */
+@media(max-width:860px){
+  #header,.cinema-shell-header{height:66px!important;min-height:66px!important;padding-inline:14px!important;gap:10px!important}
+  #header .home-mobile-menu,.cinema-shell-header .home-mobile-menu{display:grid!important;order:3!important;margin-left:auto!important}
+  #header .nav-links,.cinema-shell-header .nav-links{
+    display:none!important;position:absolute!important;top:calc(100% + 8px)!important;
+    left:12px!important;right:12px!important;width:auto!important;height:auto!important;
+    max-height:calc(100vh - 88px)!important;overflow:auto!important;
+    flex-direction:column!important;align-items:stretch!important;gap:4px!important;
+    padding:10px!important;border:1px solid var(--cl2-line)!important;border-radius:16px!important;
+    background:rgba(14,18,26,.98)!important;box-shadow:0 20px 50px rgba(0,0,0,.5)!important;
+  }
+  #header .nav-links.home-open,.cinema-shell-header .nav-links.mobile-open{display:flex!important}
+  #header .nav-link,#header .library-nav-btn,.cinema-shell-header .nav-link,.cinema-shell-header .library-nav-btn{
+    width:100%!important;min-width:0!important;min-height:44px!important;height:44px!important;
+    justify-content:flex-start!important;padding:0 13px!important;font-size:14px!important;
+  }
+  #header .nav-dropdown,.cinema-shell-header .nav-dropdown{width:100%!important}
+  #header .nav-submenu,.cinema-shell-header .nav-submenu{
+    position:static!important;left:auto!important;top:auto!important;transform:none!important;
+    min-width:0!important;margin:3px 0 6px!important;box-shadow:none!important;
+  }
+  #header .nav-right{margin-left:auto!important}
+  #header .contribute-btn,.cinema-shell-header .contribute-btn{display:none!important}
+  body.cinema-shell-page{padding-top:66px!important}
+}
+/* Home page content rhythm and cards. */
+#hero{isolation:isolate}
+#main{width:100%;max-width:1680px;margin-inline:auto!important;padding-inline:clamp(20px,4vw,64px)!important}
+#rows-container .row{margin-block:clamp(26px,3vw,44px)!important}
+#rows-container .row-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:12px}
+#rows-container .row-title{font-size:clamp(18px,1.5vw,23px)!important;font-weight:800!important;letter-spacing:-.035em!important}
+#rows-container .row-subtitle{color:var(--cl2-muted)!important;font-size:12px!important}
+#rows-container .card{border:1px solid rgba(255,255,255,.06)!important;border-radius:13px!important;overflow:hidden!important}
+#rows-container .card:hover{border-color:rgba(255,255,255,.17)!important}
+#rows-container .scroller-wrap{position:relative!important;isolation:isolate!important}
+#rows-container .scroller-wrap>.arrow{
+  position:absolute!important;top:50%!important;bottom:auto!important;
+  width:40px!important;height:48px!important;min-width:40px!important;max-width:40px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important;
+  background:rgba(12,15,21,.86)!important;color:#fff!important;
+  box-shadow:0 7px 20px rgba(0,0,0,.3)!important;
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+  opacity:0!important;pointer-events:none!important;transform:translateY(-50%)!important;
+}
+#rows-container .scroller-wrap>.arrow.left{left:8px!important;right:auto!important}
+#rows-container .scroller-wrap>.arrow.right{right:8px!important;left:auto!important;transform:translateY(-50%) scaleX(-1)!important}
+#rows-container .scroller-wrap:hover>.arrow,#rows-container .scroller-wrap:focus-within>.arrow{opacity:1!important;pointer-events:auto!important}
+#rows-container .scroller-wrap>.arrow:hover{background:rgba(229,9,20,.92)!important;border-color:rgba(255,255,255,.25)!important}
+#rows-container .scroller-wrap>.arrow svg{width:20px!important;height:20px!important}
+@media(hover:none){#rows-container .scroller-wrap>.arrow{display:none!important}}
+/* Secondary pages share a restrained card/form/button system. */
+.cinema-shell-page main{color:var(--cl2-text)!important}
+.cinema-shell-page main button,.cinema-shell-page main .download-cta{
+  min-height:40px!important;padding:0 14px!important;border-radius:10px!important;
+  font-size:13px!important;font-weight:700!important;
+}
+.cinema-shell-page main button:not(.secondary):not(.tab):not(.catalog-tab),
+.cinema-shell-page main .download-cta{
+  border:1px solid rgba(255,75,88,.5)!important;
+  background:linear-gradient(135deg,#e91d2b,#bd0d1b)!important;color:#fff!important;
+}
+.cinema-shell-page main button.secondary,.cinema-shell-page main .tab,
+.cinema-shell-page main .catalog-tab{
+  border:1px solid var(--cl2-line)!important;background:rgba(255,255,255,.055)!important;color:var(--cl2-text)!important;
+}
+.cinema-shell-page main input,.cinema-shell-page main select,.cinema-shell-page main textarea{
+  min-height:40px!important;border:1px solid var(--cl2-line)!important;
+  border-radius:10px!important;background:#121824!important;color:var(--cl2-text)!important;
+}
+.cinema-shell-page .catalog-toolbar,.cinema-shell-page .panel,.cinema-shell-page .hero,
+.cinema-shell-page .rooms,.cinema-shell-page .screen,.cinema-shell-page .guide{
+  border:1px solid var(--cl2-line)!important;border-radius:16px!important;
+  background:linear-gradient(145deg,#151c28,#10151e)!important;
+}
+.cinema-shell-page .catalog-card,.cinema-shell-page .genre-card{
+  border:1px solid var(--cl2-line)!important;border-radius:13px!important;
+  background:#141b26!important;
+}
+.cinema-shell-page .catalog-card:hover,.cinema-shell-page .genre-card:hover{
+  border-color:rgba(229,9,20,.5)!important;
+}
+
+/* The shell search is an icon in the nav row and opens as a floating field.
+   Prevent legacy parity rules from forcing the input into the navigation flow. */
+.cinema-shell-header #search-wrap{
+  position:relative!important;flex:0 0 38px!important;
+  width:38px!important;min-width:38px!important;height:38px!important;margin:0!important;
+}
+.cinema-shell-header #search{
+  display:none!important;position:fixed!important;top:82px!important;left:50vw!important;
+  right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+  width:min(420px,calc(100vw - 32px))!important;height:44px!important;
+  opacity:0!important;pointer-events:none!important;z-index:650!important;
+  padding:0 42px 0 14px!important;
+}
+.cinema-shell-header #search-wrap.search-open #search,
+.cinema-shell-header #search-wrap:focus-within #search{
+  display:block!important;opacity:1!important;pointer-events:auto!important;
+}
+.cinema-shell-header #search-clear{
+  position:fixed!important;top:94px!important;left:calc(50vw + min(210px,50vw - 16px) - 32px)!important;
+  right:auto!important;bottom:auto!important;z-index:651!important;
+}
+@media(max-width:860px){
+  .cinema-shell-header #search{top:74px!important}
+  .cinema-shell-header #search-clear{top:86px!important}
+}

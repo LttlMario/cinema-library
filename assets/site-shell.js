@@ -169,6 +169,13 @@
     premium.dataset.cinemaPremium = 'true';
     document.head.appendChild(premium);
   }
+  if (!document.querySelector('link[data-cinema-ui-v2]')) {
+    const uiV2 = document.createElement('link');
+    uiV2.rel = 'stylesheet';
+    uiV2.href = appUrl('assets/cinema-ui-v2.css?v=20261225-1');
+    uiV2.dataset.cinemaUiV2 = 'true';
+    document.head.appendChild(uiV2);
+  }
   const main = document.querySelector('body>main');
   document.querySelectorAll('body>header,body>.top,body>footer').forEach((node) => node.remove());
   const navHtml = nav.map(([label, href, key]) => menus[key]
