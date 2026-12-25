@@ -6,8 +6,8 @@
   <title>Cinema Library — Vizionare</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://player.embedheaven.st" crossorigin>
-  <link rel="dns-prefetch" href="//player.embedheaven.st">
+  <link rel="preconnect" href="https://cinesrc.st" crossorigin>
+  <link rel="dns-prefetch" href="//cinesrc.st">
   <link rel="preconnect" href="https://api.themoviedb.org">
   <link rel="dns-prefetch" href="//api.themoviedb.org">
   <link rel="preconnect" href="https://image.tmdb.org">
@@ -784,27 +784,10 @@ let cinesrcServerPickerOpen = new URLSearchParams(location.search).get('server-p
 
 /* Single source used by Rioma. */
 const serverUrlResolvers = {
-  3: (p) => {
-    // Rioma now uses the same EmbedHeaven player interface as Hailmi.
-    // Keep the product name Rioma; only the embedded playback engine changes.
-    const path = p.type === 'movie'
-      ? `/movie/${p.id}`
-      : `/tv/${p.id}/${p.season}/${p.episode}`;
-    const url = new URL(path, 'https://player.embedheaven.st');
-    url.searchParams.set('showServersTab', '1');
-    url.searchParams.set('color', 'E50914');
-    url.searchParams.set('autoplay', '1');
-    url.searchParams.set('autoSubs', '1');
-    url.searchParams.set('subLang', p.subtitle === 'en' ? 'en' : 'ro');
-    url.searchParams.set('episodeSelector', '1');
-    url.searchParams.set('nextEpisode', '1');
-    url.searchParams.set('autoplayNextEpisode', '0');
-    url.searchParams.set('skipIntro', '1');
-    if (resumeDecision === 'continue' && Number(state?.resumeAt) > 15) {
-      url.searchParams.set('startAt', String(Math.floor(Number(state.resumeAt))));
-    }
-    return url.toString();
-  },
+  3: (p) => p.type === 'movie'
+    ? cinesrcEmbedUrl(`https://cinesrc.st/embed/movie/${p.id}?autoplay=true&color=%23e50914${subtitleParam(p, 'sub')}`)
+    : cinesrcEmbedUrl(`https://cinesrc.st/embed/tv/${p.id}?season=${p.season}&episode=${p.episode}&autonext=true&autoplay=true&color=%23e50914${subtitleParam(p, 'sub')}`)
+  ,
   4: (p) => p.type === 'movie'
     ? `https://vidsrc.cc/v2/embed/movie/${p.id}?poster=true&autoPlay=false`
     : `https://vidsrc.cc/v2/embed/tv/${p.id}/${p.season}/${p.episode}?poster=true&autoPlay=false`,
@@ -851,7 +834,7 @@ function subtitleParam(p, key) {
   const language = p.subtitle === 'en' ? 'en' : 'ro';
   return `&${key}=${language}`;
 }
-function isExternalProvider() { return true; }
+function isExternalProvider() { return Number(state?.server) !== 3; }
 function resumeParam(p) {
   return Number.isFinite(p.resumeAt) && p.resumeAt > 15 ? `&startAt=${Math.floor(p.resumeAt)}` : '';
 }
@@ -1835,7 +1818,7 @@ function loadPlayer() {
   resumeDecisionAppliedToken = 0;
   const src = serverUrlResolvers[state.server](state);
   $('player-wrap')?.classList.toggle('external-provider', isExternalProvider());
-  $('player-wrap')?.classList.toggle('embedheaven-mode', Number(state?.server) === 3);
+  $('player-wrap')?.classList.remove('embedheaven-mode');
   const providerSelect = $('own-provider');
   if (providerSelect) providerSelect.value = String(state.server);
   $('own-server')?.toggleAttribute('hidden', isExternalProvider());
