@@ -240,3 +240,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .cinema-shell-page .catalog-card:hover,.cinema-shell-page .genre-card:hover{
   border-color:rgba(229,9,20,.5)!important;
 }
+
+/* The shell search is an icon in the nav row and opens as a floating field.
+   Prevent legacy parity rules from forcing the input into the navigation flow. */
+.cinema-shell-header #search-wrap{
+  position:relative!important;flex:0 0 38px!important;
+  width:38px!important;min-width:38px!important;height:38px!important;margin:0!important;
+}
+.cinema-shell-header #search{
+  display:none!important;position:fixed!important;top:82px!important;left:50vw!important;
+  right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+  width:min(420px,calc(100vw - 32px))!important;height:44px!important;
+  opacity:0!important;pointer-events:none!important;z-index:650!important;
+  padding:0 42px 0 14px!important;
+}
+.cinema-shell-header #search-wrap.search-open #search,
+.cinema-shell-header #search-wrap:focus-within #search{
+  display:block!important;opacity:1!important;pointer-events:auto!important;
+}
+.cinema-shell-header #search-clear{
+  position:fixed!important;top:94px!important;left:calc(50vw + min(210px,50vw - 16px) - 32px)!important;
+  right:auto!important;bottom:auto!important;z-index:651!important;
+}
+@media(max-width:860px){
+  .cinema-shell-header #search{top:74px!important}
+  .cinema-shell-header #search-clear{top:86px!important}
+}
