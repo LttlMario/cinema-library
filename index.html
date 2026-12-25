@@ -3749,5 +3749,77 @@ window.addEventListener('beforeunload', () => {
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon='{"token": "4d43b4f9d71648af99c61048fe24cdd6"}'></script>
 <!-- End Cloudflare Web Analytics -->
+
+<style id="cinema-library-horizontal-desktop-nav">
+@media (min-width:861px) and (not (max-width:860px)) {
+  html:not(.tv-mode) body.cinema-shell-page .cinema-shell-header,
+  html:not(.tv-mode) #header {
+    position:fixed!important;top:0!important;right:0!important;bottom:auto!important;left:0!important;
+    width:100%!important;height:76px!important;min-height:76px!important;
+    padding:0 clamp(18px,2.4vw,38px)!important;
+    display:flex!important;flex-direction:row!important;align-items:center!important;
+    justify-content:flex-start!important;gap:clamp(12px,1.5vw,24px)!important;
+    background:rgba(10,10,13,.96)!important;
+    border:0!important;border-bottom:1px solid rgba(255,255,255,.075)!important;
+    box-shadow:0 10px 32px rgba(0,0,0,.22)!important;
+    overflow:visible!important;z-index:500!important;
+  }
+  html:not(.tv-mode) #header>.logo {flex:0 0 auto!important;width:auto!important;margin:0!important;text-align:left!important;white-space:nowrap!important}
+  html:not(.tv-mode) #header>.nav-links {
+    position:static!important;inset:auto!important;
+    display:flex!important;flex:1 1 auto!important;flex-direction:row!important;
+    align-items:center!important;justify-content:center!important;
+    width:auto!important;height:100%!important;min-width:0!important;
+    gap:clamp(3px,.55vw,10px)!important;padding:0!important;margin:0!important;
+    overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;
+  }
+  html:not(.tv-mode) #header .nav-link,
+  html:not(.tv-mode) #header .library-nav-btn {
+    display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;
+    align-items:center!important;justify-content:center!important;
+    width:auto!important;height:40px!important;min-width:0!important;min-height:40px!important;
+    margin:0!important;padding:0 clamp(7px,.7vw,12px)!important;
+    border:1px solid transparent!important;border-radius:9px!important;
+    background:transparent!important;color:#c0c2ca!important;
+    font:650 clamp(.69rem,.78vw,.84rem)/1.15 Inter,system-ui,sans-serif!important;
+    letter-spacing:0!important;white-space:nowrap!important;text-align:center!important;
+    box-shadow:none!important;
+  }
+  html:not(.tv-mode) #header .nav-link::before,
+  html:not(.tv-mode) #header .nav-link::after {display:none!important;content:none!important}
+  html:not(.tv-mode) #header .nav-link:hover,
+  html:not(.tv-mode) #header .library-nav-btn:hover {background:rgba(255,255,255,.07)!important;color:#fff!important}
+  html:not(.tv-mode) #header .nav-link.active,
+  html:not(.tv-mode) #header #favorites-nav.active {
+    background:rgba(229,9,20,.16)!important;border-color:rgba(229,9,20,.25)!important;
+    color:#fff!important;box-shadow:none!important;
+  }
+  html:not(.tv-mode) #header .nav-dropdown {position:relative!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;width:auto!important;height:auto!important;margin:0!important}
+  html:not(.tv-mode) #header .nav-dropdown>.nav-link {width:auto!important;height:40px!important;min-height:40px!important}
+  html:not(.tv-mode) #header .nav-submenu {top:calc(100% + 10px)!important;left:50%!important;transform:translateX(-50%)!important}
+  html:not(.tv-mode) #header #favorites-nav {margin:0!important}
+  html:not(.tv-mode) #header .search-wrap {position:relative!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;width:auto!important;height:40px!important;min-width:0!important;margin:0!important}
+  html:not(.tv-mode) #header .search-toggle {
+    display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+    width:auto!important;height:40px!important;min-height:40px!important;padding:0 9px!important;
+    border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;
+    color:#c0c2ca!important;font:650 .8rem/1 Inter,system-ui,sans-serif!important;gap:6px!important;
+  }
+  html:not(.tv-mode) #header .search-toggle:hover {background:rgba(255,255,255,.07)!important;color:#fff!important}
+  html:not(.tv-mode) #header .search-wrap input {display:none!important}
+  html:not(.tv-mode) #header .search-wrap.search-open input {
+    display:block!important;position:fixed!important;top:14px!important;left:50%!important;
+    right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;
+    width:min(420px,60vw)!important;height:42px!important;z-index:600!important;
+  }
+}
+@media (min-width:861px) and (max-width:1180px) {
+  html:not(.tv-mode) #header {gap:8px!important;padding-inline:14px!important}
+  html:not(.tv-mode) #header>.logo {font-size:1.18rem!important}
+  html:not(.tv-mode) #header .nav-links {gap:1px!important}
+  html:not(.tv-mode) #header .nav-link,html:not(.tv-mode) #header .library-nav-btn {padding-inline:5px!important;font-size:.68rem!important}
+}
+</style>
+
 </body>
 </html>
