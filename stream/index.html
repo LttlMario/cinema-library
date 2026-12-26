@@ -281,7 +281,7 @@
     /* Floating intro action stays above the control bar instead of being covered. */
     /* CineSRC renders its own white Skip Intro badge inside the cross-origin
        iframe. Cover that badge area; Rioma's own action stays above the controls. */
-    .player-wrap.cinesrc-mode::after {
+    .player-wrap.cinesrc-mode:has(#own-skip-intro:not([hidden]))::after {
       content:"";position:absolute;right:0;bottom:0;width:clamp(150px,19%,210px);
       height:62px;background:#000;z-index:7;pointer-events:none;
     }
@@ -1243,12 +1243,16 @@ async function loadRiomaIntroData() {
     const start = Number(intro?.start_sec), end = Number(intro?.end_sec);
     const confidence = Number(intro?.confidence), submissions = Number(intro?.submission_count);
     if (token !== riomaIntroLookupToken || key !== riomaIntroMarkerKey()) return;
+    // IntroDB timestamps are the authority. Some valid records omit confidence
+    // or submission metadata, so only reject explicitly weak records.
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start ||
-        confidence < 0.6 || submissions < 2) return;
+        (Number.isFinite(confidence) && confidence < 0.6) ||
+        (Number.isFinite(submissions) && submissions > 0 && submissions < 2)) return;
     riomaIntroSegment = { start, end, confidence, submissions };
     updateRiomaSkipIntro();
   } catch {
-    // IntroDB unavailable: keep the button hidden and playback unaffected.
+    // IntroDB unavailable: leave CineSRC's native Skip Intro visible as a
+    // functional fallback rather than covering it with an empty mask.
   }
 }
 function updateRiomaSkipIntro() {
