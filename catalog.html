@@ -97,7 +97,7 @@
       }
     }
     function render(totalPages){
-      $('grid').innerHTML=items.map(x=>{const title=x.title||x.name||'Fără titlu';const href=`stream/?type=${type}&id=${encodeURIComponent(x.id)}&server=3&sub=ro${tvMode?'&tv=1':''}`;return `<article class="catalog-card"><a href="${href}" aria-label="Deschide ${esc(title)}"><span class="catalog-badge">${type==='tv'?'SERIAL':'FILM'}</span><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342${x.poster_path}" alt="Poster: ${esc(title)}"><p>${esc(title)}</p></a></article>`}).join('');
+      $('grid').innerHTML=items.map(x=>{const title=x.title||x.name||'Fără titlu';const href=`./?open=1&type=${type}&id=${encodeURIComponent(x.id)}${tvMode?'&tv=1':''}`;return `<article class="catalog-card"><a href="${href}" aria-label="Deschide ${esc(title)}"><span class="catalog-badge">${type==='tv'?'SERIAL':'FILM'}</span><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342${x.poster_path}" alt="Poster: ${esc(title)}"><p>${esc(title)}</p></a></article>`}).join('');
       $('more').style.display=totalPages&&page<Math.min(totalPages,20)?'block':'none';
     }
     async function load(){
