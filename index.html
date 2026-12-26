@@ -2822,8 +2822,12 @@ window.addEventListener('message', event => {
   }
   if (event.data?.type === 'cinema:remote-key') {
     const key = String(event.data.key || '');
-    handleRiomaCursorKey(key);
     const overlay = $('rioma-overlay');
+    if (overlay && !overlay.hidden && ['Escape','Back','BrowserBack','GoBack','XF86Back'].includes(key)) {
+      closeRiomaOverlay();
+      return;
+    }
+    handleRiomaCursorKey(key);
     if (overlay && !overlay.hidden && frame?.contentWindow) {
       frame.contentWindow.postMessage({ type: 'rioma:remote-key', key }, '*');
     } else if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','Back','BrowserBack','GoBack','XF86Back'].includes(key)) {
@@ -2839,6 +2843,12 @@ document.addEventListener('keydown', event => {
   const frame = $('rioma-overlay-frame');
   const keys = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','Escape','Backspace','BrowserBack','GoBack','Back'];
   if (!overlay || overlay.hidden || !frame?.contentWindow || !keys.includes(event.key)) return;
+  if (['Escape','Back','BrowserBack','GoBack','XF86Back'].includes(event.key)) {
+    event.preventDefault();
+    event.stopPropagation();
+    closeRiomaOverlay();
+    return;
+  }
   handleRiomaCursorKey(event.key);
   frame.contentWindow.postMessage({ type: 'rioma:remote-key', key: event.key }, '*');
   event.preventDefault();
@@ -3340,6 +3350,16 @@ $('clear-filters').addEventListener('click', () => {
     FRANCHISE_ROWS.forEach((cfg, index) => {
       window.setTimeout(() => loadFranchiseRow(cfg), Math.min(index * 350, 7000));
     });
+  }
+
+  // Catalog cards share the title details popup with the home page.
+  const openRequest = new URLSearchParams(window.location.search);
+  if (openRequest.get('open') === '1' && openRequest.get('id')) {
+    try {
+      const type = openRequest.get('type') === 'tv' ? 'tv' : 'movie';
+      const item = await tmdb(`/${type}/${encodeURIComponent(openRequest.get('id'))}`);
+      if (item?.id) await openModal({ ...item, media_type: type });
+    } catch (error) { console.warn('Could not open requested title popup:', error); }
   }
 
   // When TFlix was opened from a catalog popup, its Back/X action returns to
