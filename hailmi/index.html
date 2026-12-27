@@ -825,6 +825,17 @@ function cinesrcEmbedUrl(raw) {
   url.searchParams.set('autoskip', 'false');
   // Hailmi is dedicated to VipStreamMovies after a short end-credit grace period.
   url.searchParams.set('autonext', 'false');
+  // CineSRC uses "t" (not "startAt") for restoring a saved playback position.
+  // Disable its own continue prompt because Hailmi has already collected the
+  // viewer's decision in the parent UI.
+  if (resumeDecision === 'continue' && Number(state?.resumeAt) > 15) {
+    url.searchParams.set('t', String(Math.floor(Number(state.resumeAt))));
+    url.searchParams.set('continueprompt', 'false');
+  } else {
+    url.searchParams.delete('t');
+    url.searchParams.delete('time');
+    url.searchParams.delete('continueprompt');
+  }
   const lastServer = localStorage.getItem('cinemalibrary_cinesrc_lastserver_v1');
   if (lastServer) url.searchParams.set('lastserver', lastServer);
   return url.toString();
