@@ -807,8 +807,8 @@ const serverUrlResolvers = {
     url.searchParams.set('skipIntro', '1');
     // The viewer chooses resume before this iframe is created. Pass the saved
     // position into EmbedHeaven itself; parent-page seek messages are not supported.
-    if (resumeDecision === 'continue' && Number(state?.resumeAt) > 15) {
-      url.searchParams.set('startAt', String(Math.floor(Number(state.resumeAt))));
+    if (resumeDecision === 'continue' && Number(state?.resumeTargetAt ?? state?.resumeAt) > 15) {
+      url.searchParams.set('startAt', String(Math.floor(Number(state.resumeTargetAt ?? state.resumeAt))));
     }
     return url.toString();
   }
@@ -1764,8 +1764,12 @@ function readParams() {
     out.savedSeason = Number(saved?.season) || 1;
     out.savedEpisode = Number(saved?.episode) || 1;
     out.resumeAt = (!explicitEpisode || Boolean(saved)) ? Number(saved?.progressSeconds) || 0 : 0;
+    // Keep the original resume target separate from live progress events. EmbedHeaven
+    // reports an initial 0s progress beacon while its iframe initializes; that must
+    // never erase the saved offset before the viewer chooses Continue.
+    out.resumeTargetAt = out.resumeAt;
     out.resumePromptEligible = out.resumeAt >= 30;
-  } catch { out.resumeAt = 0; out.savedSeason = 1; out.savedEpisode = 1; out.resumePromptEligible = false; }
+  } catch { out.resumeAt = 0; out.resumeTargetAt = 0; out.savedSeason = 1; out.savedEpisode = 1; out.resumePromptEligible = false; }
   if (type === 'tv') {
     out.season  = parseInt(p.get('s'), 10) || out.savedSeason || 1;
     out.episode = parseInt(p.get('e'), 10) || out.savedEpisode || 1;
@@ -2027,10 +2031,13 @@ function chooseResumeDecision(decision) {
 
 function applyResumeDecision() {
   if (!resumeDecision || resumeDecisionAppliedToken === playerLoadToken) return;
-  const target = resumeDecision === 'continue' ? Math.max(0, Number(state.resumeAt) || 0) : 0;
+  const target = resumeDecision === 'continue'
+    ? Math.max(0, Number(state.resumeTargetAt ?? state.resumeAt) || 0)
+    : 0;
   state.resumePromptEligible = false;
   if (resumeDecision === 'restart') {
     state.resumeAt = 0;
+    state.resumeTargetAt = 0;
     clearPlaybackProgress();
   }
   if (Number(state?.server) === 7) {
@@ -2241,8 +2248,15 @@ window.addEventListener('message', event => {
     const current = Number(payload.progress ?? payload.currentTime);
     const duration = Number(payload.duration);
     if (Number.isFinite(current) && current >= 0) {
+      const resumeTarget = Number(state?.resumeTargetAt) || 0;
+      const awaitingResumeSeek = resumeTarget > 15 &&
+        ((hasResumeAvailable() && !resumeDecision) || resumeDecision === 'continue') &&
+        current < resumeTarget - 5;
       ownCurrentTime = current;
-      state.resumeAt = current;
+      // Ignore the provider's initial zero/early-time beacons until it reaches
+      // the requested resume offset. Otherwise the saved position is overwritten
+      // while EmbedHeaven is applying the seek inside its iframe.
+      if (!awaitingResumeSeek) state.resumeAt = current;
       providerClockTime = current;
       providerClockAt = performance.now();
       providerTimeSignals += 1;
@@ -2256,7 +2270,7 @@ window.addEventListener('message', event => {
       subtitleRenderedTime = -1;
       updateSubtitleDisplay(current);
       updateOwnControls(true);
-      schedulePlaybackProgressSave();
+      if (!awaitingResumeSeek) schedulePlaybackProgressSave();
     }
     return;
   }
@@ -2734,6 +2748,7 @@ async function setupTv() {
     state.season = parseInt(seasonSel.value) || 1;
     state.episode = 1;
     state.resumeAt = 0;
+    state.resumeTargetAt = 0;
     await populateEpisodes(true);
     renderEpisodePicker();
     savePlaybackProgress();
@@ -2743,6 +2758,7 @@ async function setupTv() {
     persistCurrentPlayback();
     state.episode = parseInt(episodeSel.value) || 1;
     state.resumeAt = 0;
+    state.resumeTargetAt = 0;
     savePlaybackProgress();
     loadPlayer();
   });
@@ -2897,6 +2913,7 @@ async function goNextEpisode(isAutomatic = false) {
   state.season = next.season;
   state.episode = next.episode;
   state.resumeAt = 0;
+  state.resumeTargetAt = 0;
   // Persist the newly selected episode immediately, before any season metadata
   // request, so returning to the catalogue cannot restore an older episode.
   savePlaybackProgress();
